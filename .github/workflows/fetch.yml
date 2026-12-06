@@ -60,10 +60,9 @@ jobs:
         if: steps.take.outputs.has_job == 'true'
         env:
           OPEN_KEY: ${{ secrets.OPEN_KEY }}
-          GITHUB_EVENT_PATH: ${{ runner.temp }}/event.json
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          if python fetch.py "$RUNNER_TEMP/out" >/dev/null 2>&1; then
+          if GITHUB_EVENT_PATH="$RUNNER_TEMP/event.json" python fetch.py "$RUNNER_TEMP/out" >/dev/null 2>&1; then
             echo "fetcher=ok"
           else
             echo "fetcher=stopped"
