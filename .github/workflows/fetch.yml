@@ -1,7 +1,8 @@
 name: Pull runner
 
-# Passive runner. Every 5 minutes it asks the private queue for one sealed job, runs the generic fetcher on it,
-# and returns the sealed result. It never sees a plain job or result, and it logs status codes and counts only.
+# Passive runner. Each scheduled run starts five parallel workers. Every worker (drain.py) takes one sealed job at a
+# time from the private queue, runs the generic fetcher on it, returns the sealed result, and repeats until the queue
+# answers 204 or its time budget is spent. It never sees a plain job or result, and it logs status codes and counts only.
 # Nothing is cached and nothing is kept as an artifact; the runner's disk goes away with the run.
 on:
   schedule:
@@ -11,6 +12,7 @@ on:
 permissions:
   contents: read
 
+# One run at a time for the whole workflow. A run that waits is replaced by a newer one, so runs never pile up.
 concurrency:
   group: pull-runner
   cancel-in-progress: false
@@ -19,7 +21,11 @@ jobs:
   pull:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -31,76 +37,9 @@ jobs:
         run: |
           pip install --quiet --only-binary=:all: pynacl==1.6.2 httpx==0.28.1
 
-      - name: Take one job
-        id: take
+      - name: Drain the queue (budget and per-job cap are in drain.py)
         env:
           QUEUE_URL: ${{ vars.RUNNER_QUEUE_URL }}
           GH_RUNNER_TOKEN: ${{ secrets.GH_RUNNER_TOKEN }}
-        run: |
-          set -uo pipefail
-          code=$(curl -s --max-time 30 -o "$RUNNER_TEMP/job.json" -w '%{http_code}' \
-            -H "Authorization: Bearer $GH_RUNNER_TOKEN" "$QUEUE_URL/jobs/next" || true)
-          echo "queue_status=$code"
-          case "$code" in
-            204)
-              rm -f "$RUNNER_TEMP/job.json"
-              echo "has_job=false" >> "$GITHUB_OUTPUT"
-              ;;
-            200)
-              jq -c '{inputs: {job: .sealed}}' "$RUNNER_TEMP/job.json" > "$RUNNER_TEMP/event.json"
-              echo "has_job=true" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "queue refused the request"
-              exit 1
-              ;;
-          esac
-
-      - name: Run the generic fetcher on the sealed job
-        if: steps.take.outputs.has_job == 'true'
-        env:
           OPEN_KEY: ${{ secrets.OPEN_KEY }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/out"
-          if GITHUB_EVENT_PATH="$RUNNER_TEMP/event.json" python fetch.py "$RUNNER_TEMP/out" >/dev/null 2>&1; then
-            echo "fetcher=ok"
-          else
-            echo "fetcher=stopped"
-          fi
-          echo "parts=$(ls "$RUNNER_TEMP/out" 2>/dev/null | wc -l)"
-
-      - name: Return the sealed result
-        if: steps.take.outputs.has_job == 'true'
-        env:
-          QUEUE_URL: ${{ vars.RUNNER_QUEUE_URL }}
-          GH_RUNNER_TOKEN: ${{ secrets.GH_RUNNER_TOKEN }}
-        run: |
-          set -uo pipefail
-          job_id=$(jq -r '.job_id' "$RUNNER_TEMP/job.json")
-          total=$(ls "$RUNNER_TEMP"/out/*.bin 2>/dev/null | wc -l)
-          if [ "$total" -eq 0 ]; then
-            code=$(curl -s --max-time 120 -o /dev/null -w '%{http_code}' -X POST \
-              -H "Authorization: Bearer $GH_RUNNER_TOKEN" -H "X-Job-Id: $job_id" \
-              -H "X-Part: 0" -H "X-Final: 1" -H "Content-Type: application/octet-stream" \
-              --data-binary '' "$QUEUE_URL/results" || true)
-            echo "upload_status=$code"
-            [ "$code" = "201" ] || exit 1
-          else
-            part=0
-            for file in "$RUNNER_TEMP"/out/*.bin; do
-              part=$((part + 1))
-              final=0
-              [ "$part" -eq "$total" ] && final=1
-              code=$(curl -s --max-time 120 -o /dev/null -w '%{http_code}' -X POST \
-                -H "Authorization: Bearer $GH_RUNNER_TOKEN" -H "X-Job-Id: $job_id" \
-                -H "X-Part: $part" -H "X-Final: $final" -H "Content-Type: application/octet-stream" \
-                --data-binary "@$file" "$QUEUE_URL/results" || true)
-              echo "part=$part of $total upload_status=$code"
-              [ "$code" = "201" ] || exit 1
-            done
-          fi
-
-      - name: Remove local files
-        if: always()
-        run: |
-          rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/job.json" "$RUNNER_TEMP/event.json"
+        run: python drain.py
