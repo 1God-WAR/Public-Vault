@@ -1,0 +1,3087 @@
+[
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-1",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 1 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-1?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "42945.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand1",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000001",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-1",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-2",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 2 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-2?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "9994.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand2",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000002",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-2",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-3",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 3 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-3?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "8102.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand3",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000003",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-3",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-4",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 4 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-4?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "57338.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand4",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000004",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-4",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-5",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 5 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-5?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "56142.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "55942.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "out_of_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand5",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000005",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-5",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-6",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 6 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-6?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "83157.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand6",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000006",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-6",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-7",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 7 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-7?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "52493.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "52293.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand7",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000007",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-7",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-8",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 8 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-8?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "17955.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "17755.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand8",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000008",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-8",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-9",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 9 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-9?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "75330.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand9",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000009",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-9",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-10",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 10 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-10?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "75368.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand10",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000010",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-10",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-11",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 11 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-11?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "8729.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand11",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000011",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-11",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-12",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 12 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-12?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "70193.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand12",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000012",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-12",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-13",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 13 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-13?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "59899.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand13",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000013",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-13",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-14",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 14 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-14?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "32494.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "32294.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand14",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000014",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-14",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-15",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 15 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-15?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "45520.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand15",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000015",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-15",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-16",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 16 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-16?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "10094.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "9894.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand16",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000016",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-16",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-17",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 17 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-17?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "45333.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "45133.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand17",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000017",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-17",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-18",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 18 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-18?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "88084.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "87884.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand18",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000018",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-18",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-19",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 19 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-19?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "46398.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand19",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000019",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-19",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-20",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 20 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-20?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "12767.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand20",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000020",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-20",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-21",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 21 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-21?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "9019.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "8819.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand21",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000021",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-21",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-22",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 22 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-22?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "89791.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand22",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000022",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-22",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-23",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 23 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-23?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "88141.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand23",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000023",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-23",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-24",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 24 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-24?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "80574.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "80374.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand24",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000024",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-24",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-25",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 25 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-25?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "38174.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "37974.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand25",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000025",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-25",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-26",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 26 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-26?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "65578.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "65378.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand26",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000026",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-26",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-27",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 27 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-27?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "36916.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "out_of_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand27",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000027",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-27",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-28",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 28 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-28?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "36993.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand28",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000028",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-28",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-29",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 29 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-29?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "50365.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand29",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000029",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-29",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-30",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 30 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-30?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "20330.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "20130.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand30",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000030",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-30",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-31",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 31 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-31?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "77717.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "77517.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand31",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000031",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-31",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-32",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 32 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-32?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "55412.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "out_of_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand32",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000032",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-32",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-33",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 33 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-33?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "68066.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand33",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000033",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-33",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-34",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 34 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-34?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "89704.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand34",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000034",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-34",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-35",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 35 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-35?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "52158.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "51958.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand35",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000035",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-35",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-36",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 36 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-36?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "9327.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand36",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000036",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-36",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-37",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 37 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-37?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "45071.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand37",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000037",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-37",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-38",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 38 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-38?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "20326.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand38",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000038",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-38",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-39",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 39 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-39?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "9716.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand39",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000039",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-39",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-40",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 40 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-40?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "33563.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand0",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000040",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-40",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-41",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 41 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-41?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "15619.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand1",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000041",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-41",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-42",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 42 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-42?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "41375.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "41175.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand2",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000042",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-42",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-43",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 43 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-43?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "35202.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand3",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000043",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-43",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-44",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 44 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-44?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "27397.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand4",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000044",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-44",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-45",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 45 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-45?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "71694.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "out_of_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand5",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000045",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-45",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-46",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 46 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-46?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "12428.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand6",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000046",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-46",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-47",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 47 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-47?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "22394.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand7",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000047",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-47",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-48",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 48 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-48?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "66389.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand8",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000048",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-48",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-49",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 49 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-49?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "26078.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand9",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000049",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-49",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-50",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 50 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-50?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "30219.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "30019.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand10",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000050",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-50",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-51",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 51 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-51?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "4298.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand11",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000051",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-51",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-52",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 52 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-52?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "25881.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand12",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000052",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-52",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-53",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 53 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-53?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "46312.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand13",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000053",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-53",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-54",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 54 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-54?variant=5",
+    {}
+   ],
+   [
+    "g:price",
+    "13889.00 INR",
+    {}
+   ],
+   [
+    "g:sale_price",
+    "13689.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand14",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000054",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-54",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-55",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 55 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-55?variant=6",
+    {}
+   ],
+   [
+    "g:price",
+    "63762.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand15",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000055",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-55",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-56",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 56 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-56?variant=0",
+    {}
+   ],
+   [
+    "g:price",
+    "86087.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "out_of_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand16",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000056",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-56",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-57",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 57 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-57?variant=1",
+    {}
+   ],
+   [
+    "g:price",
+    "16216.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand17",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000057",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-57",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-58",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 58 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-58?variant=2",
+    {}
+   ],
+   [
+    "g:price",
+    "23899.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand18",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000058",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-58",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-59",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 59 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-59?variant=3",
+    {}
+   ],
+   [
+    "g:price",
+    "52383.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand19",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000059",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-59",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ },
+ {
+  "t": "item",
+  "c": [
+   [
+    "g:id",
+    "SKU-60",
+    {}
+   ],
+   [
+    "title",
+    "Synthetic product 60 & accessory",
+    {}
+   ],
+   [
+    "link",
+    "https://shop.example.in/product/item-60?variant=4",
+    {}
+   ],
+   [
+    "g:price",
+    "22782.00 INR",
+    {}
+   ],
+   [
+    "g:availability",
+    "in_stock",
+    {}
+   ],
+   [
+    "g:brand",
+    "Brand20",
+    {}
+   ],
+   [
+    "g:gtin",
+    "8900100000060",
+    {}
+   ],
+   [
+    "g:mpn",
+    "MPN-60",
+    {}
+   ],
+   [
+    "g:google_product_category",
+    "Electronics > Computers",
+    {}
+   ]
+  ]
+ }
+]

@@ -22,9 +22,12 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 import httpx
 from nacl.public import PrivateKey, PublicKey, SealedBox
 
+from feed_compact import compact_body
+
 BATCH = 100
 MAX_BYTES = 4_000_000
-KEEP_HEADERS = ("content-type", "location", "x-wp-total", "x-wp-totalpages")
+MAX_FEED_RAW = 80_000_000  # ceiling for a feed that is streamed and compacted
+KEEP_HEADERS = ("content-type", "location", "last-modified", "x-wp-total", "x-wp-totalpages")
 MIN_DELAY = 1.5
 REDIRECTS = {301, 302, 303, 307, 308}
 
@@ -110,10 +113,26 @@ class Site:
         body = b""
         try:
             with self.client.stream("GET", url, headers={"User-Agent": self.agent}) as response:
-                for chunk in response.iter_bytes():
-                    body += chunk
-                    if len(body) > MAX_BYTES:
-                        break
+                if self.spec.get("compact") == 1 and response.status_code == 200 and urlsplit(url).path != "/robots.txt":
+                    head = bytearray()
+
+                    def chunks():
+                        for chunk in response.iter_bytes():
+                            if len(head) < 4096:
+                                head.extend(chunk[: 4096 - len(head)])
+                            yield chunk
+
+                    try:
+                        body = compact_body(chunks(), max_raw=MAX_FEED_RAW)
+                    except ValueError:
+                        raise Stopped("response_cap")
+                    raw_head = bytes(head)
+                else:
+                    for chunk in response.iter_bytes():
+                        body += chunk
+                        if len(body) > MAX_BYTES:
+                            break
+                    raw_head = body[:4096]
         finally:
             self.last = time.monotonic()
         headers = {name: response.headers[name] for name in KEEP_HEADERS if name in response.headers}
@@ -122,7 +141,7 @@ class Site:
             raise Stopped("challenge")
         if response.status_code in {401, 403, 429, 430}:
             raise Stopped(f"http_{response.status_code}")
-        if re.search(rb"<title[^>]*>\s*request rejected\b", body[:4096], re.I):
+        if re.search(rb"<title[^>]*>\s*request rejected\b", raw_head, re.I):
             raise Stopped("request_rejected")
         return response.status_code, headers, body
 

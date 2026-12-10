@@ -1,0 +1,803 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>Synthetic</title>
+    <item>
+      <g:id>SKU-1</g:id>
+      <title>Synthetic product 1 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-1?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-1-large.jpg</g:image_link>
+      <g:price>42945.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand1</g:brand>
+      <g:gtin>8900100000001</g:gtin>
+      <g:mpn>MPN-1</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-2</g:id>
+      <title>Synthetic product 2 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-2?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-2-large.jpg</g:image_link>
+      <g:price>9994.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand2</g:brand>
+      <g:gtin>8900100000002</g:gtin>
+      <g:mpn>MPN-2</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-3</g:id>
+      <title>Synthetic product 3 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-3?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-3-large.jpg</g:image_link>
+      <g:price>8102.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand3</g:brand>
+      <g:gtin>8900100000003</g:gtin>
+      <g:mpn>MPN-3</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-4</g:id>
+      <title>Synthetic product 4 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-4?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-4-large.jpg</g:image_link>
+      <g:price>57338.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand4</g:brand>
+      <g:gtin>8900100000004</g:gtin>
+      <g:mpn>MPN-4</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-5</g:id>
+      <title>Synthetic product 5 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-5?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-5-large.jpg</g:image_link>
+      <g:price>56142.00 INR</g:price>
+      <g:sale_price>55942.00 INR</g:sale_price>
+      <g:availability>out_of_stock</g:availability>
+      <g:brand>Brand5</g:brand>
+      <g:gtin>8900100000005</g:gtin>
+      <g:mpn>MPN-5</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-6</g:id>
+      <title>Synthetic product 6 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-6?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-6-large.jpg</g:image_link>
+      <g:price>83157.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand6</g:brand>
+      <g:gtin>8900100000006</g:gtin>
+      <g:mpn>MPN-6</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-7</g:id>
+      <title>Synthetic product 7 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-7?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-7-large.jpg</g:image_link>
+      <g:price>52493.00 INR</g:price>
+      <g:sale_price>52293.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand7</g:brand>
+      <g:gtin>8900100000007</g:gtin>
+      <g:mpn>MPN-7</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-8</g:id>
+      <title>Synthetic product 8 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-8?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-8-large.jpg</g:image_link>
+      <g:price>17955.00 INR</g:price>
+      <g:sale_price>17755.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand8</g:brand>
+      <g:gtin>8900100000008</g:gtin>
+      <g:mpn>MPN-8</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-9</g:id>
+      <title>Synthetic product 9 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-9?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-9-large.jpg</g:image_link>
+      <g:price>75330.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand9</g:brand>
+      <g:gtin>8900100000009</g:gtin>
+      <g:mpn>MPN-9</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-10</g:id>
+      <title>Synthetic product 10 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-10?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-10-large.jpg</g:image_link>
+      <g:price>75368.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand10</g:brand>
+      <g:gtin>8900100000010</g:gtin>
+      <g:mpn>MPN-10</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-11</g:id>
+      <title>Synthetic product 11 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-11?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-11-large.jpg</g:image_link>
+      <g:price>8729.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand11</g:brand>
+      <g:gtin>8900100000011</g:gtin>
+      <g:mpn>MPN-11</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-12</g:id>
+      <title>Synthetic product 12 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-12?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-12-large.jpg</g:image_link>
+      <g:price>70193.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand12</g:brand>
+      <g:gtin>8900100000012</g:gtin>
+      <g:mpn>MPN-12</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-13</g:id>
+      <title>Synthetic product 13 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-13?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-13-large.jpg</g:image_link>
+      <g:price>59899.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand13</g:brand>
+      <g:gtin>8900100000013</g:gtin>
+      <g:mpn>MPN-13</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-14</g:id>
+      <title>Synthetic product 14 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-14?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-14-large.jpg</g:image_link>
+      <g:price>32494.00 INR</g:price>
+      <g:sale_price>32294.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand14</g:brand>
+      <g:gtin>8900100000014</g:gtin>
+      <g:mpn>MPN-14</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-15</g:id>
+      <title>Synthetic product 15 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-15?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-15-large.jpg</g:image_link>
+      <g:price>45520.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand15</g:brand>
+      <g:gtin>8900100000015</g:gtin>
+      <g:mpn>MPN-15</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-16</g:id>
+      <title>Synthetic product 16 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-16?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-16-large.jpg</g:image_link>
+      <g:price>10094.00 INR</g:price>
+      <g:sale_price>9894.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand16</g:brand>
+      <g:gtin>8900100000016</g:gtin>
+      <g:mpn>MPN-16</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-17</g:id>
+      <title>Synthetic product 17 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-17?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-17-large.jpg</g:image_link>
+      <g:price>45333.00 INR</g:price>
+      <g:sale_price>45133.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand17</g:brand>
+      <g:gtin>8900100000017</g:gtin>
+      <g:mpn>MPN-17</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-18</g:id>
+      <title>Synthetic product 18 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-18?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-18-large.jpg</g:image_link>
+      <g:price>88084.00 INR</g:price>
+      <g:sale_price>87884.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand18</g:brand>
+      <g:gtin>8900100000018</g:gtin>
+      <g:mpn>MPN-18</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-19</g:id>
+      <title>Synthetic product 19 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-19?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-19-large.jpg</g:image_link>
+      <g:price>46398.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand19</g:brand>
+      <g:gtin>8900100000019</g:gtin>
+      <g:mpn>MPN-19</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-20</g:id>
+      <title>Synthetic product 20 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-20?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-20-large.jpg</g:image_link>
+      <g:price>12767.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand20</g:brand>
+      <g:gtin>8900100000020</g:gtin>
+      <g:mpn>MPN-20</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-21</g:id>
+      <title>Synthetic product 21 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-21?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-21-large.jpg</g:image_link>
+      <g:price>9019.00 INR</g:price>
+      <g:sale_price>8819.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand21</g:brand>
+      <g:gtin>8900100000021</g:gtin>
+      <g:mpn>MPN-21</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-22</g:id>
+      <title>Synthetic product 22 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-22?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-22-large.jpg</g:image_link>
+      <g:price>89791.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand22</g:brand>
+      <g:gtin>8900100000022</g:gtin>
+      <g:mpn>MPN-22</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-23</g:id>
+      <title>Synthetic product 23 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-23?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-23-large.jpg</g:image_link>
+      <g:price>88141.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand23</g:brand>
+      <g:gtin>8900100000023</g:gtin>
+      <g:mpn>MPN-23</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-24</g:id>
+      <title>Synthetic product 24 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-24?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-24-large.jpg</g:image_link>
+      <g:price>80574.00 INR</g:price>
+      <g:sale_price>80374.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand24</g:brand>
+      <g:gtin>8900100000024</g:gtin>
+      <g:mpn>MPN-24</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-25</g:id>
+      <title>Synthetic product 25 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-25?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-25-large.jpg</g:image_link>
+      <g:price>38174.00 INR</g:price>
+      <g:sale_price>37974.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand25</g:brand>
+      <g:gtin>8900100000025</g:gtin>
+      <g:mpn>MPN-25</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-26</g:id>
+      <title>Synthetic product 26 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-26?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-26-large.jpg</g:image_link>
+      <g:price>65578.00 INR</g:price>
+      <g:sale_price>65378.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand26</g:brand>
+      <g:gtin>8900100000026</g:gtin>
+      <g:mpn>MPN-26</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-27</g:id>
+      <title>Synthetic product 27 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-27?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-27-large.jpg</g:image_link>
+      <g:price>36916.00 INR</g:price>
+      <g:availability>out_of_stock</g:availability>
+      <g:brand>Brand27</g:brand>
+      <g:gtin>8900100000027</g:gtin>
+      <g:mpn>MPN-27</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-28</g:id>
+      <title>Synthetic product 28 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-28?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-28-large.jpg</g:image_link>
+      <g:price>36993.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand28</g:brand>
+      <g:gtin>8900100000028</g:gtin>
+      <g:mpn>MPN-28</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-29</g:id>
+      <title>Synthetic product 29 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-29?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-29-large.jpg</g:image_link>
+      <g:price>50365.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand29</g:brand>
+      <g:gtin>8900100000029</g:gtin>
+      <g:mpn>MPN-29</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-30</g:id>
+      <title>Synthetic product 30 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-30?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-30-large.jpg</g:image_link>
+      <g:price>20330.00 INR</g:price>
+      <g:sale_price>20130.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand30</g:brand>
+      <g:gtin>8900100000030</g:gtin>
+      <g:mpn>MPN-30</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-31</g:id>
+      <title>Synthetic product 31 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-31?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-31-large.jpg</g:image_link>
+      <g:price>77717.00 INR</g:price>
+      <g:sale_price>77517.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand31</g:brand>
+      <g:gtin>8900100000031</g:gtin>
+      <g:mpn>MPN-31</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-32</g:id>
+      <title>Synthetic product 32 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-32?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-32-large.jpg</g:image_link>
+      <g:price>55412.00 INR</g:price>
+      <g:availability>out_of_stock</g:availability>
+      <g:brand>Brand32</g:brand>
+      <g:gtin>8900100000032</g:gtin>
+      <g:mpn>MPN-32</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-33</g:id>
+      <title>Synthetic product 33 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-33?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-33-large.jpg</g:image_link>
+      <g:price>68066.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand33</g:brand>
+      <g:gtin>8900100000033</g:gtin>
+      <g:mpn>MPN-33</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-34</g:id>
+      <title>Synthetic product 34 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-34?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-34-large.jpg</g:image_link>
+      <g:price>89704.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand34</g:brand>
+      <g:gtin>8900100000034</g:gtin>
+      <g:mpn>MPN-34</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-35</g:id>
+      <title>Synthetic product 35 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-35?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-35-large.jpg</g:image_link>
+      <g:price>52158.00 INR</g:price>
+      <g:sale_price>51958.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand35</g:brand>
+      <g:gtin>8900100000035</g:gtin>
+      <g:mpn>MPN-35</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-36</g:id>
+      <title>Synthetic product 36 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-36?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-36-large.jpg</g:image_link>
+      <g:price>9327.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand36</g:brand>
+      <g:gtin>8900100000036</g:gtin>
+      <g:mpn>MPN-36</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-37</g:id>
+      <title>Synthetic product 37 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-37?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-37-large.jpg</g:image_link>
+      <g:price>45071.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand37</g:brand>
+      <g:gtin>8900100000037</g:gtin>
+      <g:mpn>MPN-37</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-38</g:id>
+      <title>Synthetic product 38 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-38?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-38-large.jpg</g:image_link>
+      <g:price>20326.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand38</g:brand>
+      <g:gtin>8900100000038</g:gtin>
+      <g:mpn>MPN-38</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-39</g:id>
+      <title>Synthetic product 39 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-39?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-39-large.jpg</g:image_link>
+      <g:price>9716.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand39</g:brand>
+      <g:gtin>8900100000039</g:gtin>
+      <g:mpn>MPN-39</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-40</g:id>
+      <title>Synthetic product 40 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-40?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-40-large.jpg</g:image_link>
+      <g:price>33563.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand0</g:brand>
+      <g:gtin>8900100000040</g:gtin>
+      <g:mpn>MPN-40</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-41</g:id>
+      <title>Synthetic product 41 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-41?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-41-large.jpg</g:image_link>
+      <g:price>15619.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand1</g:brand>
+      <g:gtin>8900100000041</g:gtin>
+      <g:mpn>MPN-41</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-42</g:id>
+      <title>Synthetic product 42 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-42?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-42-large.jpg</g:image_link>
+      <g:price>41375.00 INR</g:price>
+      <g:sale_price>41175.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand2</g:brand>
+      <g:gtin>8900100000042</g:gtin>
+      <g:mpn>MPN-42</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-43</g:id>
+      <title>Synthetic product 43 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-43?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-43-large.jpg</g:image_link>
+      <g:price>35202.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand3</g:brand>
+      <g:gtin>8900100000043</g:gtin>
+      <g:mpn>MPN-43</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-44</g:id>
+      <title>Synthetic product 44 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-44?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-44-large.jpg</g:image_link>
+      <g:price>27397.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand4</g:brand>
+      <g:gtin>8900100000044</g:gtin>
+      <g:mpn>MPN-44</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-45</g:id>
+      <title>Synthetic product 45 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-45?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-45-large.jpg</g:image_link>
+      <g:price>71694.00 INR</g:price>
+      <g:availability>out_of_stock</g:availability>
+      <g:brand>Brand5</g:brand>
+      <g:gtin>8900100000045</g:gtin>
+      <g:mpn>MPN-45</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-46</g:id>
+      <title>Synthetic product 46 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-46?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-46-large.jpg</g:image_link>
+      <g:price>12428.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand6</g:brand>
+      <g:gtin>8900100000046</g:gtin>
+      <g:mpn>MPN-46</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-47</g:id>
+      <title>Synthetic product 47 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-47?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-47-large.jpg</g:image_link>
+      <g:price>22394.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand7</g:brand>
+      <g:gtin>8900100000047</g:gtin>
+      <g:mpn>MPN-47</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-48</g:id>
+      <title>Synthetic product 48 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-48?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-48-large.jpg</g:image_link>
+      <g:price>66389.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand8</g:brand>
+      <g:gtin>8900100000048</g:gtin>
+      <g:mpn>MPN-48</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-49</g:id>
+      <title>Synthetic product 49 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-49?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-49-large.jpg</g:image_link>
+      <g:price>26078.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand9</g:brand>
+      <g:gtin>8900100000049</g:gtin>
+      <g:mpn>MPN-49</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-50</g:id>
+      <title>Synthetic product 50 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-50?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-50-large.jpg</g:image_link>
+      <g:price>30219.00 INR</g:price>
+      <g:sale_price>30019.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand10</g:brand>
+      <g:gtin>8900100000050</g:gtin>
+      <g:mpn>MPN-50</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-51</g:id>
+      <title>Synthetic product 51 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-51?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-51-large.jpg</g:image_link>
+      <g:price>4298.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand11</g:brand>
+      <g:gtin>8900100000051</g:gtin>
+      <g:mpn>MPN-51</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-52</g:id>
+      <title>Synthetic product 52 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-52?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-52-large.jpg</g:image_link>
+      <g:price>25881.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand12</g:brand>
+      <g:gtin>8900100000052</g:gtin>
+      <g:mpn>MPN-52</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-53</g:id>
+      <title>Synthetic product 53 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-53?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-53-large.jpg</g:image_link>
+      <g:price>46312.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand13</g:brand>
+      <g:gtin>8900100000053</g:gtin>
+      <g:mpn>MPN-53</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-54</g:id>
+      <title>Synthetic product 54 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-54?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=5</link>
+      <g:image_link>https://cdn.example.in/img/item-54-large.jpg</g:image_link>
+      <g:price>13889.00 INR</g:price>
+      <g:sale_price>13689.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand14</g:brand>
+      <g:gtin>8900100000054</g:gtin>
+      <g:mpn>MPN-54</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-55</g:id>
+      <title>Synthetic product 55 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-55?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=6</link>
+      <g:image_link>https://cdn.example.in/img/item-55-large.jpg</g:image_link>
+      <g:price>63762.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand15</g:brand>
+      <g:gtin>8900100000055</g:gtin>
+      <g:mpn>MPN-55</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-56</g:id>
+      <title>Synthetic product 56 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-56?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=0</link>
+      <g:image_link>https://cdn.example.in/img/item-56-large.jpg</g:image_link>
+      <g:price>86087.00 INR</g:price>
+      <g:availability>out_of_stock</g:availability>
+      <g:brand>Brand16</g:brand>
+      <g:gtin>8900100000056</g:gtin>
+      <g:mpn>MPN-56</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-57</g:id>
+      <title>Synthetic product 57 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-57?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=1</link>
+      <g:image_link>https://cdn.example.in/img/item-57-large.jpg</g:image_link>
+      <g:price>16216.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand17</g:brand>
+      <g:gtin>8900100000057</g:gtin>
+      <g:mpn>MPN-57</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-58</g:id>
+      <title>Synthetic product 58 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-58?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=2</link>
+      <g:image_link>https://cdn.example.in/img/item-58-large.jpg</g:image_link>
+      <g:price>23899.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand18</g:brand>
+      <g:gtin>8900100000058</g:gtin>
+      <g:mpn>MPN-58</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-59</g:id>
+      <title>Synthetic product 59 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-59?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=3</link>
+      <g:image_link>https://cdn.example.in/img/item-59-large.jpg</g:image_link>
+      <g:price>52383.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand19</g:brand>
+      <g:gtin>8900100000059</g:gtin>
+      <g:mpn>MPN-59</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+    <item>
+      <g:id>SKU-60</g:id>
+      <title>Synthetic product 60 &amp; accessory</title>
+      <description>Long marketing copy that a comparison feed does not need. Long marketing copy that a comparison feed does not need. </description>
+      <link>https://shop.example.in/product/item-60?utm_source=feed&amp;utm_medium=cpc&amp;gclid=abc&amp;variant=4</link>
+      <g:image_link>https://cdn.example.in/img/item-60-large.jpg</g:image_link>
+      <g:price>22782.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Brand20</g:brand>
+      <g:gtin>8900100000060</g:gtin>
+      <g:mpn>MPN-60</g:mpn>
+      <g:google_product_category>Electronics &gt; Computers</g:google_product_category>
+    </item>
+</channel>
+</rss>
