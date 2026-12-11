@@ -1,16 +1,22 @@
 name: Pull runner
 
-# Passive runner. Each scheduled run starts five parallel workers. Every worker (drain.py) takes one sealed job at a
-# time from the private queue, runs the generic fetcher on it, returns the sealed result, and repeats until the queue
-# answers 204 or its time budget is spent. It never sees a plain job or result, and it logs status codes and counts only.
-# Nothing is cached and nothing is kept as an artifact; the runner's disk goes away with the run.
+# Passive runner. Each run starts six parallel workers; every worker runs four jobs side by side (drain.py). A job is one
+# sealed unit taken from the private queue, run by the generic fetcher, and returned sealed. The queue decides what may go
+# out: one job per site per hour, per-group limits across all workers, a daily page cap. Nothing here sees a plain job or
+# result; the log shows status codes and counts only. Nothing is cached and nothing is kept as an artifact.
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      depth:
+        description: "Chain depth (set by the workflow itself; leave 0)"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
+  actions: write # only to start the next run of this workflow when jobs were taken (see the last step)
 
 # One run at a time for the whole workflow. A run that waits is replaced by a newer one, so runs never pile up.
 concurrency:
@@ -21,11 +27,11 @@ jobs:
   pull:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        worker: [1, 2, 3, 4, 5]
+        worker: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -37,9 +43,26 @@ jobs:
         run: |
           pip install --quiet --only-binary=:all: pynacl==1.6.2 httpx==0.28.1
 
-      - name: Drain the queue (budget and per-job cap are in drain.py)
+      - name: Drain the queue (budget, threads and idle wait are set here)
+        id: drain
         env:
           QUEUE_URL: ${{ vars.RUNNER_QUEUE_URL }}
           GH_RUNNER_TOKEN: ${{ secrets.GH_RUNNER_TOKEN }}
           OPEN_KEY: ${{ secrets.OPEN_KEY }}
+          DRAIN_BUDGET_S: "2400"
+          DRAIN_THREADS: "4"
+          DRAIN_IDLE_S: "900"
+          DRAIN_POLL_S: "60"
         run: python drain.py
+
+      # Chain: when this worker took a job, start the next run now instead of waiting for the next schedule tick (GitHub
+      # starts the 5-minute schedule only about every 90 minutes). Stops by itself: a run that takes no job does not chain,
+      # the depth is capped, and nothing is started while another run is already waiting.
+      - name: Start the next run when jobs were taken
+        if: always() && steps.drain.outputs.worked == 'true' && github.event.inputs.depth < 6
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPTH: ${{ github.event.inputs.depth || 0 }}
+        run: |
+          waiting=$(gh run list --workflow fetch.yml --status queued --json databaseId --jq length)
+          if [ "$waiting" = "0" ]; then gh workflow run fetch.yml --ref main -f depth=$((DEPTH + 1)); fi

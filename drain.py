@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Drain the job queue on one public pull-runner worker (DC-PUBLIC-003).
 
-Each matrix worker loops: take one sealed job (GET /jobs/next), run the unchanged generic fetcher on it (fetch.py),
-return the sealed result parts (POST /results), and repeat. It stops when the queue answers 204 (nothing may go out
-now), or when this worker's budget is spent (no new job is taken after BUDGET_S seconds).
+Each matrix worker runs THREADS loops side by side. A loop takes one sealed job (GET /jobs/next), runs the generic
+fetcher on it (fetch.py), returns the sealed result parts (POST /results), and repeats. The queue hands out jobs of
+different sites only (one job per site per hour) and keeps the per-group limits across every loop of every worker, so
+the loops never need to know which site or group a job is. A loop stops when the queue answers 204 (nothing may go
+out now), or when this worker's budget is spent (no new job is taken after BUDGET_S seconds). With IDLE_S above zero,
+loop 0 keeps asking every POLL_S seconds until IDLE_S seconds have passed without a job, so a job queued a little
+later is taken by the run that is already open; the other loops stop at the first 204.
 
 The queue keeps the limits, not this script: one job per site per hour, the daily page cap, holds and blocked rungs,
 5 MB a part, 200 results kept, a 30-minute lease per job. A job's own run stops at its `minutes` inside fetch.py;
@@ -19,11 +23,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
 
 BUDGET_S = int(os.environ.get("DRAIN_BUDGET_S", "600"))  # no new job is taken after this many seconds on this worker
+THREADS = max(1, min(8, int(os.environ.get("DRAIN_THREADS", "1"))))  # jobs run side by side on this worker
+IDLE_S = max(0, int(os.environ.get("DRAIN_IDLE_S", "0")))  # loop 0 keeps asking this long after the last job (0 = stop at the first 204)
+POLL_S = max(1, int(os.environ.get("DRAIN_POLL_S", "60")))  # seconds between two asks while waiting
 FETCH_CAP_S = 1500  # 25 minutes: the fetcher's own stop per job; the queue's lease is 30 minutes
 TAKE_TIMEOUT_S = 30  # the queue's own answer is quick (the old curl step used 30 seconds)
 RESULT_TIMEOUT_S = 120  # one sealed part (the old curl step used 120 seconds)
@@ -88,31 +96,65 @@ def run_job(base, token, job, workdir):
         shutil.rmtree(job_dir, ignore_errors=True)
 
 
+def loop(index, base, token, workdir, started, stats, stop):
+    """One loop of this worker. stats is shared (guarded by its lock); stop is set by any loop that must end the whole worker."""
+    last_job = time.monotonic()
+    while not stop.is_set() and time.monotonic() - started < BUDGET_S:
+        status, body = call(base, token, "GET", "/jobs/next")
+        print(f"queue_status={status}", flush=True)
+        if status == 204:  # nothing may go out now (empty, or every waiting site is inside its hour)
+            if index == 0 and IDLE_S and time.monotonic() - last_job < IDLE_S:
+                stop.wait(POLL_S)
+                continue
+            break
+        if status != 200:
+            with stats["lock"]:
+                stats["failed"] = True
+            stop.set()
+            break
+        job = json.loads(body)
+        with stats["lock"]:
+            stats["taken"] += 1
+        ok = run_job(base, token, job, workdir)
+        last_job = time.monotonic()
+        with stats["lock"]:
+            if ok:
+                stats["uploaded"] += 1
+            else:
+                stats["failed"] = True  # the job expires on its lease and is tried again by the queue
+
+
 def drain(base, token):
     started = time.monotonic()
-    taken = uploaded = 0
-    failed = False
+    stats = {"taken": 0, "uploaded": 0, "failed": False, "lock": threading.Lock()}
+    stop = threading.Event()
     workdir = tempfile.mkdtemp(prefix="drain-", dir=os.environ.get("RUNNER_TEMP") or None)
+    errors = []
+
+    def guarded(index):
+        try:
+            loop(index, base, token, workdir, started, stats, stop)
+        except (OSError, ValueError, KeyError) as error:  # network, JSON or a job without its fields; names only
+            errors.append(type(error).__name__)
+            stop.set()
+
     try:
-        while time.monotonic() - started < BUDGET_S:
-            status, body = call(base, token, "GET", "/jobs/next")
-            print(f"queue_status={status}", flush=True)
-            if status == 204:  # nothing may go out now (empty, or every waiting site is inside its hour)
-                break
-            if status != 200:
-                failed = True
-                break
-            job = json.loads(body)
-            taken += 1
-            if run_job(base, token, job, workdir):
-                uploaded += 1
-            else:
-                failed = True  # the job expires on its lease and is tried again by the queue
+        threads = [threading.Thread(target=guarded, args=(n,), daemon=True) for n in range(THREADS)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
     elapsed = int(time.monotonic() - started)
-    print(f"jobs_taken={taken} jobs_uploaded={uploaded} elapsed_s={elapsed} budget_s={BUDGET_S}", flush=True)
-    return 1 if failed else 0
+    print(f"jobs_taken={stats['taken']} jobs_uploaded={stats['uploaded']} elapsed_s={elapsed} budget_s={BUDGET_S} threads={THREADS}", flush=True)
+    if errors:
+        print(f"drain stopped: {errors[0]}")
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:  # tells the workflow whether this worker took any job (the next run is chained only then)
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write(f"worked={'true' if stats['taken'] else 'false'}\n")
+    return 1 if (stats["failed"] or errors) else 0
 
 
 def main():
