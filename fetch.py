@@ -20,11 +20,13 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import httpx
+from nacl.bindings import crypto_box_SEALBYTES
 from nacl.public import PrivateKey, PublicKey, SealedBox
 
 from feed_compact import compact_body
 
 BATCH = 100
+MAX_SEALED_BYTES = 10 * 1024 * 1024
 MAX_BYTES = 4_000_000
 MAX_FEED_RAW = 80_000_000  # ceiling for a feed that is streamed and compacted
 KEEP_HEADERS = ("content-type", "location", "last-modified", "x-wp-total", "x-wp-totalpages")
@@ -93,8 +95,23 @@ class Result:
     def flush(self):
         rows, self.rows = self.rows, []
         if rows:
-            self.count += 1
-            (self.folder / f"{id(self)}-{self.count}.bin").write_bytes(self.box.encrypt(zlib.compress(json.dumps(rows).encode())))
+            self._write(rows)
+
+    def _write(self, rows):
+        # Each part must open independently. Split at record boundaries, never inside ciphertext.
+        packed = zlib.compress(json.dumps(rows).encode())
+        if len(packed) + crypto_box_SEALBYTES > MAX_SEALED_BYTES:  # sealed box overhead
+            if len(rows) == 1:
+                raise ValueError("record exceeds part limit")
+            middle = len(rows) // 2
+            self._write(rows[:middle])
+            self._write(rows[middle:])
+            return
+        self.count += 1
+        path = self.folder / f"{id(self)}-{self.count:06d}.bin"
+        temporary = path.with_suffix(".tmp")
+        temporary.write_bytes(self.box.encrypt(packed))
+        temporary.replace(path)
 
 
 class Site:
