@@ -1,8 +1,10 @@
 """A polite, generic page fetcher that runs from a sealed job and returns a sealed result.
 
 Every site is asked for robots.txt first, one request at a time with a pause, and is left alone for the rest of the
-run after a refusal (401, 403, 429, 430, a challenge, a robots.txt server error). Nothing is printed and nothing is
-kept in the clear: the job is opened in memory, and each batch of pages is encrypted before it is written.
+run after a refusal (401, 403, 429, 430, a challenge, a robots.txt server error). A "graphql" site is the exception: it
+is a Storefront POST with cursor paging, it skips robots.txt, and a refusal there is a retry reason, never a hold.
+Nothing is printed and nothing is kept in the clear: the job is opened in memory, and each batch of pages is encrypted
+before it is written.
 """
 
 import base64
@@ -29,6 +31,7 @@ BATCH = 100
 MAX_SEALED_BYTES = 10 * 1024 * 1024
 MAX_BYTES = 4_000_000
 MAX_FEED_RAW = 80_000_000  # ceiling for a feed that is streamed and compacted
+GRAPHQL_MAX_BYTES = 8_000_000  # one Storefront graphql.json answer (a page of products); a longer answer ends the job
 KEEP_HEADERS = ("content-type", "location", "last-modified", "x-wp-total", "x-wp-totalpages")
 MIN_DELAY = 1.5
 REDIRECTS = {301, 302, 303, 307, 308}
@@ -272,8 +275,64 @@ class Site:
                 break
         return found
 
+    def graphql(self):
+        """Storefront graphql.json: POST {query, variables: {a: cursor}} page after page. Returns (reason, pages).
+
+        Each answer is one row {u, n, s, h, b}, n = page number from 0. Nothing here is a hold: a refusal, a challenge or a
+        429 ends the job with a retry reason, and the private side asks again later at the same slow pace. Robots.txt is not read.
+        """
+        spec = self.spec["graphql"]
+        url, pages, cursor, previous = spec["url"], 0, None, None
+        if not self.allowed(url) or "products.json" in url or not url.endswith("graphql.json"):
+            return "graphql_refused", 0
+        for number in range(int(spec["pages"])):
+            if time.monotonic() > self.deadline:
+                return "time", pages
+            time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
+            body = json.dumps({"query": spec["query"], "variables": {"a": cursor}}).encode()
+            head = {"User-Agent": self.agent, "Content-Type": "application/json", "Accept": "application/json"}
+            raw = bytearray()
+            try:
+                with self.client.stream("POST", url, content=body, headers=head) as response:
+                    for chunk in response.iter_bytes():
+                        raw.extend(chunk)
+                        if len(raw) > GRAPHQL_MAX_BYTES:
+                            break
+                    status, headers = response.status_code, response.headers
+            except httpx.HTTPError:
+                return "graphql_transport", pages
+            finally:
+                self.last = time.monotonic()
+            if len(raw) > GRAPHQL_MAX_BYTES:
+                return "graphql_body_cap", pages
+            if headers.get("cf-mitigated") or headers.get("x-amzn-waf-action"):
+                return "graphql_challenge", pages
+            if status != 200:
+                return f"graphql_http_{status}", pages
+            try:
+                connection = json.loads(bytes(raw))["data"][spec["connection"]]
+                info, nodes = connection["pageInfo"], connection["nodes"]
+            except (ValueError, KeyError, TypeError):
+                return "graphql_shape", pages
+            if not isinstance(info, dict) or not isinstance(nodes, list):
+                return "graphql_shape", pages
+            headers_kept = {name: headers[name] for name in KEEP_HEADERS if name in headers}
+            self.result.add({"u": url, "n": number, "s": status, "h": headers_kept, "b": base64.b64encode(zlib.compress(bytes(raw))).decode()})
+            pages += 1
+            if info.get("hasNextPage") is not True:
+                return "done", pages
+            cursor = info.get("endCursor")
+            if not isinstance(cursor, str) or not cursor or cursor == previous:
+                return "graphql_cursor", pages
+            previous = cursor
+        return "page_limit", pages
+
     def run(self):
         spec, reason, pages = self.spec, "done", 0
+        if spec.get("graphql"):
+            reason, pages = self.graphql()
+            self.result.add({"site": spec["id"], "reason": reason, "pages": pages})
+            return
         try:
             first = spec["starts"][0]
             self.read_robots(f"https://{urlsplit(first).netloc}")
