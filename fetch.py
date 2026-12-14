@@ -122,6 +122,8 @@ class Site:
         self.spec, self.agent, self.result, self.deadline, self.client = spec, agent, result, deadline, client
         self.delay, self.last, self.rules, self.maps, self.seen = max(MIN_DELAY, spec.get("delay", MIN_DELAY)), 0.0, {}, [], set()
         self.hosts = {host.removeprefix("www.") for host in spec["hosts"]}
+        # 14 Dec 2026 (owner): brand rows skip robots.txt and terms; store rows keep robots.txt. Hosts stay limited to the row.
+        self.brand = spec.get("brand") == 1
         skip = base64.b64decode(spec.get("skip", ""))
         self.skip = {skip[n:n + 5] for n in range(0, len(skip), 5)}
 
@@ -198,7 +200,10 @@ class Site:
                 return None
             base = "https://" + urlsplit(url).netloc
             if base not in self.rules:
-                self.read_robots(base)
+                if self.brand:
+                    self.rules[base] = Robots()  # brand: no robots.txt read, nothing disallowed by it
+                else:
+                    self.read_robots(base)
             if url in self.seen or not self.rules[base].allows(self.agent, url):
                 return None
             self.seen.add(url)
@@ -265,7 +270,12 @@ class Site:
                 data = json.loads(got[1]) if got else []
             except ValueError:
                 data = []
-            items = data.get(rule["key"]) if rule.get("key") and isinstance(data, dict) else data
+            # A dotted key ("data.products.items") walks nested objects (14 Dec 2026, pureit's GraphQL answer); a plain key is unchanged.
+            items = data
+            if rule.get("key") and isinstance(data, dict):
+                items = data
+                for part in rule["key"].split("."):
+                    items = items.get(part) if isinstance(items, dict) else None
             items = items if isinstance(items, list) else []
             for item in items:
                 value = item.get(rule["field"]) if isinstance(item, dict) else None
@@ -335,7 +345,8 @@ class Site:
             return
         try:
             first = spec["starts"][0]
-            self.read_robots(f"https://{urlsplit(first).netloc}")
+            if not self.brand:
+                self.read_robots(f"https://{urlsplit(first).netloc}")
             if spec.get("list"):
                 found = self.from_list(spec["list"])
             elif spec.get("sitemap"):
