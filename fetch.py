@@ -117,6 +117,33 @@ class Result:
         temporary.replace(path)
 
 
+POST_HEADERS = {"store"}  # the only header a reviewed POST route may name (Magento's Store view code)
+# The reviewed POST listings (config/reviewed-store-routes.json post_routes, 15 Dec 2026). A POST is sent to one of these addresses and no other.
+REVIEWED_POST_URLS = frozenset({
+    "https://store.acer.com/en-in/graphql",
+    "https://store.in.panasonic.com/graphql",
+})
+
+
+def render_post(post, number):
+    """The reviewed body: the template text with each {slot} replaced by an integer inside its range; None when a value is missing or out of range or the text is not JSON."""
+    values = dict(post.get("values", {}))
+    values[post["page_slot"]] = number
+    text = post["body_template"]
+    for name, (low, high) in post["ints"].items():
+        value = values.get(name)
+        if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
+            return None
+        text = text.replace("{" + name + "}", str(value))
+    if set(values) - set(post["ints"]):
+        return None
+    try:
+        json.loads(text)
+    except ValueError:
+        return None
+    return text.encode()
+
+
 class Site:
     def __init__(self, spec, agent, result, deadline, client):
         self.spec, self.agent, self.result, self.deadline, self.client = spec, agent, result, deadline, client
@@ -124,6 +151,8 @@ class Site:
         self.hosts = {host.removeprefix("www.") for host in spec["hosts"]}
         # 14 Dec 2026 (owner): brand rows skip robots.txt and terms; store rows keep robots.txt. Hosts stay limited to the row.
         self.brand = spec.get("brand") == 1
+        # 15 Dec 2026 (owner): a configured store whose host has a recorded robots verdict is not read for robots.txt (same as the Cloudflare set).
+        self.recorded = spec.get("robots_recorded") == 1
         skip = base64.b64decode(spec.get("skip", ""))
         self.skip = {skip[n:n + 5] for n in range(0, len(skip), 5)}
 
@@ -200,8 +229,8 @@ class Site:
                 return None
             base = "https://" + urlsplit(url).netloc
             if base not in self.rules:
-                if self.brand:
-                    self.rules[base] = Robots()  # brand: no robots.txt read, nothing disallowed by it
+                if self.brand or self.recorded:
+                    self.rules[base] = Robots()  # brand or recorded host: no robots.txt read, nothing disallowed by it
                 else:
                     self.read_robots(base)
             if url in self.seen or not self.rules[base].allows(self.agent, url):
@@ -263,9 +292,17 @@ class Site:
         return found
 
     def from_list(self, rule):
+        if rule.get("post"):
+            return self.from_post(rule)
         found = []
-        for number in range(rule["first"], rule["first"] + rule["max"]):
+        for index in range(rule["max"]):
+            number = rule["first"] + index * rule.get("step", 1)  # step: the offset of one page (fastrack: start = 24 n)
             got = self.get(rule["url"].replace("{N}", str(number)))
+            # An HTML listing (until: a regex the page must match) ends at the first page without it.
+            if rule.get("until"):
+                if not (got and re.search(rule["until"], got[1].decode("utf-8", "replace"))):
+                    break
+                continue  # the page itself is saved by get(); an HTML listing has no JSON items to count
             try:
                 data = json.loads(got[1]) if got else []
             except ValueError:
@@ -282,6 +319,57 @@ class Site:
                 if value:
                     found.append(rule["template"].replace("{}", str(value)) if rule.get("template") else str(value))
             if len(items) < rule["size"]:
+                break
+        return found
+
+    def post(self, url, body, post):
+        """One reviewed POST (acer-in, panasonic-in; 15 Dec 2026). The headers are the reviewed content type and the listed Store header only."""
+        head = {"User-Agent": self.agent, "Content-Type": post["content_type"], "Accept": "application/json"}
+        head.update({name: value for name, value in post.get("headers", {}).items() if name.lower() in POST_HEADERS})
+        time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
+        raw = bytearray()
+        try:
+            with self.client.stream("POST", url, content=body, headers=head) as response:
+                for chunk in response.iter_bytes():
+                    raw.extend(chunk)
+                    if len(raw) > GRAPHQL_MAX_BYTES:
+                        break
+                status, headers = response.status_code, response.headers
+        except httpx.HTTPError:
+            raise Stopped("post_transport")
+        finally:
+            self.last = time.monotonic()
+        if len(raw) > GRAPHQL_MAX_BYTES:
+            raise Stopped("post_body_cap")
+        headers_kept = {name: headers[name] for name in KEEP_HEADERS if name in headers}
+        self.result.add({"u": url, "s": status, "h": headers_kept, "b": base64.b64encode(zlib.compress(bytes(raw))).decode()})
+        if headers.get("cf-mitigated") or headers.get("x-amzn-waf-action"):
+            raise Stopped("challenge")
+        if status != 200:
+            raise Stopped(f"http_{status}")
+        return bytes(raw)
+
+    def from_post(self, rule):
+        """Pages 1..N of a reviewed POST listing. Each answer is a row {u, s, h, b} (u is the address, the page is in the body). Stops at total_pages or an empty page."""
+        post, url, found = rule["post"], rule["url"], []
+        if url not in REVIEWED_POST_URLS or not self.allowed(url):
+            raise Stopped("post_refused")
+        for number in range(rule["first"], rule["first"] + rule["max"]):
+            if time.monotonic() > self.deadline:
+                raise Stopped("time")
+            body = render_post(post, number)
+            if body is None:
+                raise Stopped("post_refused")
+            raw = self.post(url, body, post)
+            try:
+                connection = json.loads(raw)["data"][post.get("connection", "products")]
+                items, info = connection["items"], connection["page_info"]
+                total = int(info["total_pages"])
+            except (ValueError, KeyError, TypeError):
+                raise Stopped("post_shape")
+            if not isinstance(items, list) or not isinstance(info, dict):
+                raise Stopped("post_shape")
+            if not items or number >= total:
                 break
         return found
 
@@ -345,7 +433,9 @@ class Site:
             return
         try:
             first = spec["starts"][0]
-            if not self.brand:
+            if (spec.get("list") or {}).get("post") and (spec["list"].get("url") not in REVIEWED_POST_URLS or not self.allowed(spec["list"]["url"])):
+                raise Stopped("post_refused")  # refused before any request, robots.txt included
+            if not (self.brand or self.recorded):
                 self.read_robots(f"https://{urlsplit(first).netloc}")
             if spec.get("list"):
                 found = self.from_list(spec["list"])
