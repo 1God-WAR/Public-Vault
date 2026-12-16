@@ -145,8 +145,10 @@ def render_post(post, number):
 
 
 class Site:
-    def __init__(self, spec, agent, result, deadline, client):
+    def __init__(self, spec, agent, result, deadline, client, refused=None):
         self.spec, self.agent, self.result, self.deadline, self.client = spec, agent, result, deadline, client
+        # Hosts refused earlier in this job (shared by every spec of the job): nothing more is asked of them.
+        self.refused = set() if refused is None else refused
         self.delay, self.last, self.rules, self.maps, self.seen = max(MIN_DELAY, spec.get("delay", MIN_DELAY)), 0.0, {}, [], set()
         self.hosts = {host.removeprefix("www.") for host in spec["hosts"]}
         # 14 Dec 2026 (owner): brand rows skip robots.txt and terms; store rows keep robots.txt. Hosts stay limited to the row.
@@ -156,10 +158,19 @@ class Site:
         skip = base64.b64decode(spec.get("skip", ""))
         self.skip = {skip[n:n + 5] for n in range(0, len(skip), 5)}
 
+    def refuse(self, url, reason):
+        self.refused.add(urlsplit(url).netloc.removeprefix("www."))
+        raise Stopped(reason)
+
+    def blocked(self, url):
+        return urlsplit(url).netloc.removeprefix("www.") in self.refused
+
     def known(self, url):
         return hashlib.sha256(url.encode()).digest()[:5] in self.skip
 
     def send(self, url):
+        if self.blocked(url):
+            raise Stopped("refused_earlier")
         time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
         body = b""
         try:
@@ -189,11 +200,11 @@ class Site:
         headers = {name: response.headers[name] for name in KEEP_HEADERS if name in response.headers}
         self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(body)).decode()})
         if response.headers.get("cf-mitigated") or response.headers.get("x-amzn-waf-action"):
-            raise Stopped("challenge")
+            self.refuse(url, "challenge")
         if response.status_code in {401, 403, 429, 430}:
-            raise Stopped(f"http_{response.status_code}")
+            self.refuse(url, f"http_{response.status_code}")
         if re.search(rb"<title[^>]*>\s*request rejected\b", raw_head, re.I):
-            raise Stopped("request_rejected")
+            self.refuse(url, "request_rejected")
         return response.status_code, headers, body
 
     def allowed(self, url):
@@ -326,6 +337,8 @@ class Site:
         """One reviewed POST (acer-in, panasonic-in; 15 Dec 2026). The headers are the reviewed content type and the listed Store header only."""
         head = {"User-Agent": self.agent, "Content-Type": post["content_type"], "Accept": "application/json"}
         head.update({name: value for name, value in post.get("headers", {}).items() if name.lower() in POST_HEADERS})
+        if self.blocked(url):
+            raise Stopped("refused_earlier")
         time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
         raw = bytearray()
         try:
@@ -344,9 +357,9 @@ class Site:
         headers_kept = {name: headers[name] for name in KEEP_HEADERS if name in headers}
         self.result.add({"u": url, "s": status, "h": headers_kept, "b": base64.b64encode(zlib.compress(bytes(raw))).decode()})
         if headers.get("cf-mitigated") or headers.get("x-amzn-waf-action"):
-            raise Stopped("challenge")
+            self.refuse(url, "challenge")
         if status != 200:
-            raise Stopped(f"http_{status}")
+            self.refuse(url, f"http_{status}")
         return bytes(raw)
 
     def from_post(self, rule):
@@ -386,6 +399,8 @@ class Site:
         for number in range(int(spec["pages"])):
             if time.monotonic() > self.deadline:
                 return "time", pages
+            if self.blocked(url):
+                return "refused_earlier", pages
             time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
             body = json.dumps({"query": spec["query"], "variables": {"a": cursor}}).encode()
             head = {"User-Agent": self.agent, "Content-Type": "application/json", "Accept": "application/json"}
@@ -404,8 +419,11 @@ class Site:
             if len(raw) > GRAPHQL_MAX_BYTES:
                 return "graphql_body_cap", pages
             if headers.get("cf-mitigated") or headers.get("x-amzn-waf-action"):
+                self.refused.add(urlsplit(url).netloc.removeprefix("www."))
                 return "graphql_challenge", pages
             if status != 200:
+                if status in {401, 403, 429, 430}:
+                    self.refused.add(urlsplit(url).netloc.removeprefix("www."))
                 return f"graphql_http_{status}", pages
             try:
                 connection = json.loads(bytes(raw))["data"][spec["connection"]]
@@ -469,11 +487,12 @@ def run(job, folder, client=None):
     for spec in job["sites"]:
         lanes.setdefault(spec.get("lane") or spec["id"], []).append(spec)
 
+    refused = set()  # hosts that refused this job: every spec of the job stops at them
     def lane(specs):
         result = Result(folder, job["result_key"])
         shared = client or httpx.Client(timeout=30, trust_env=False)
         for spec in specs:
-            Site(spec, job["agent"], result, deadline, shared).run()
+            Site(spec, job["agent"], result, deadline, shared, refused).run()
             result.flush()
 
     with ThreadPoolExecutor(min(16, len(lanes) or 1)) as pool:
