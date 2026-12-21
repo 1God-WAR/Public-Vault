@@ -13,12 +13,17 @@ The queue keeps the limits, not this script: one job per site per hour, the dail
 5 MB a part, 200 results kept, a 30-minute lease per job. A job's own run stops at its `minutes` inside fetch.py;
 FETCH_CAP_S is only a safety net, so a job always finishes and uploads inside its lease.
 
+Render mode (21 Dec 2026): render_page() loads one page in headless Chromium for a site whose job asks for it (the fetcher
+calls it for those pages only). It is off unless RENDER_ENABLED is 1, it is imported only when it runs, and it never
+clicks, fills or submits anything. A plain job never reaches it.
+
 Prints status codes and counts only. Never prints a job id, a site, a URL, a token or a body.
 """
 
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +41,88 @@ FETCH_CAP_S = 1500  # 25 minutes: the fetcher's own stop per job; the queue's le
 TAKE_TIMEOUT_S = 30  # the queue's own answer is quick (the old curl step used 30 seconds)
 RESULT_TIMEOUT_S = 120  # one sealed part (the old curl step used 120 seconds)
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Render mode (21 Dec 2026). Off unless the workflow sets RENDER_ENABLED to 1; the install step of fetch.yml follows the same flag.
+RENDER_ON = os.environ.get("RENDER_ENABLED", "0").strip() == "1"
+RENDER_WAIT_S = 20  # hard cap on one page: the load and the wait for the network to go idle
+RENDER_BODY_CAP = 4_000_000  # the fetcher's own body cap (MAX_BYTES): a longer page is cut here, as a plain fetch is
+RENDER_VIEWPORT = {"width": 1280, "height": 800}  # fixed, so every page is laid out the same way
+RENDER_BLOCKED = frozenset({"image", "font", "media", "stylesheet"})  # request types the browser never makes
+REFUSED_STATUS = {401, 403, 429, 430, 503}  # the statuses the fetcher stops a host on (fetch.py: the same set)
+CHALLENGE_HEADERS = ("cf-mitigated", "x-amzn-waf-action")  # the challenge headers the fetcher already reads
+CHALLENGE_PAGE = re.compile(rb"<title[^>]*>\s*request rejected\b", re.I)  # the refusal page the fetcher already reads
+CHALLENGE_DOM = re.compile(rb"challenge-platform")  # the script of a challenge interstitial in the rendered page
+RENDER_LOCK = threading.Lock()  # one page at a time on this worker
+
+
+class RenderStop(Exception):
+    """A page render mode does not read. reason is the fetcher's stop word (http_403, challenge, request_rejected,
+    render_timeout, render_error, render_off); status is the HTTP status when there was one."""
+
+    def __init__(self, reason, status=0):
+        super().__init__(reason)
+        self.reason = reason
+        self.status = status
+
+
+def _route(route):
+    """Abort the request types render mode never makes; every other request goes through unchanged."""
+    if route.request.resource_type in RENDER_BLOCKED:
+        route.abort()
+    else:
+        route.continue_()
+
+
+def render_page(url, agent):
+    """Load one page in headless Chromium. Returns {"status", "headers", "body", "rendered": True, "ms"}.
+
+    body is the rendered HTML as bytes, cut at RENDER_BODY_CAP. A refusal (401, 403, 429, 430, a challenge header or a
+    challenge page) raises RenderStop with its exact status, and a page that does not load raises RenderStop too. Nothing
+    is clicked, filled or submitted, and dialogs are dismissed. The browser starts only here.
+    """
+    if not RENDER_ON:
+        raise RenderStop("render_off")
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+    from playwright.sync_api import sync_playwright
+
+    with RENDER_LOCK:
+        began = time.monotonic()
+        cap_ms = RENDER_WAIT_S * 1000
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                context = browser.new_context(user_agent=agent, viewport=RENDER_VIEWPORT, accept_downloads=False)
+                page = context.new_page()
+                page.on("dialog", lambda dialog: dialog.dismiss())
+                page.route("**/*", _route)
+                try:
+                    response = page.goto(url, wait_until="domcontentloaded", timeout=cap_ms)
+                    left = max(1, cap_ms - int((time.monotonic() - began) * 1000))
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=left)
+                    except PlaywrightTimeout:
+                        pass  # still busy at the cap: the page as it stands is the result
+                    content = page.content()
+                except PlaywrightTimeout:
+                    raise RenderStop("render_timeout")
+                except PlaywrightError:
+                    raise RenderStop("render_error")
+                status = response.status if response is not None else 0
+                headers = {name.lower(): value for name, value in (response.headers.items() if response is not None else [])}
+                if status in REFUSED_STATUS:
+                    raise RenderStop(f"http_{status}", status)
+                if any(name in headers for name in CHALLENGE_HEADERS):
+                    raise RenderStop("challenge", status)
+                body = content.encode("utf-8")
+                if CHALLENGE_PAGE.search(body):
+                    raise RenderStop("request_rejected", status)
+                if CHALLENGE_DOM.search(body):
+                    raise RenderStop("challenge", status)
+                return {"status": status, "headers": headers, "body": body[:RENDER_BODY_CAP], "rendered": True,
+                        "ms": int((time.monotonic() - began) * 1000)}
+            finally:
+                browser.close()
 
 
 def call(base, token, method, path, body=None, headers=None, timeout=TAKE_TIMEOUT_S):

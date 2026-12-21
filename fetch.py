@@ -168,9 +168,36 @@ class Site:
     def known(self, url):
         return hashlib.sha256(url.encode()).digest()[:5] in self.skip
 
+    def rendered_url(self, url):
+        """21 Dec 2026 (owner): a page of a render spec is loaded in the browser. robots.txt and feeds (xml, json) stay plain."""
+        path = urlsplit(url).path
+        return self.spec.get("render") is True and path != "/robots.txt" and not re.search(r"\.(xml|json)(\.gz)?$", path, re.I)
+
+    def send_rendered(self, url):
+        """One page of a render spec: drain.render_page loads it in headless Chromium. The row has the plain shape plus rendered and ms.
+        The refusals are the plain ones: a challenge header, a refusal status (401, 403, 429, 430, 503) or a refusal page stops the host.
+        A page that does not load (timeout, error, render off) gives no row, as a plain transport error does, and does not stop the host."""
+        from drain import RenderStop, render_page  # drain.py sits beside this file; imported here so a plain job never loads it
+        time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
+        try:
+            page = render_page(url, self.agent)
+        except RenderStop as stop:
+            self.last = time.monotonic()
+            if stop.reason.startswith("http_") or stop.reason in ("challenge", "request_rejected"):
+                self.result.add({"u": url, "s": stop.status, "h": {}, "b": base64.b64encode(zlib.compress(b"")).decode(), "rendered": True})
+                self.refuse(url, stop.reason)
+            return 0, {}, b""
+        self.last = time.monotonic()
+        headers = {name: page["headers"][name] for name in KEEP_HEADERS if name in page["headers"]}
+        self.result.add({"u": url, "s": page["status"], "h": headers, "b": base64.b64encode(zlib.compress(page["body"])).decode(),
+                         "rendered": True, "ms": page["ms"]})
+        return page["status"], headers, page["body"]
+
     def send(self, url):
         if self.blocked(url):
             raise Stopped("refused_earlier")
+        if self.rendered_url(url):
+            return self.send_rendered(url)
         time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
         body = b""
         try:
