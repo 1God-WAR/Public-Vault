@@ -23,6 +23,11 @@ concurrency:
   group: pull-runner
   cancel-in-progress: false
 
+# Render mode (21 Dec 2026, off). "1" installs Playwright and Chromium on every worker and lets drain.py render the pages that ask for it.
+# Set it to "1" only after the render patch is applied and reviewed. It is a literal here, not a secret and not a variable.
+env:
+  RENDER_ENABLED: "0"
+
 jobs:
   pull:
     if: github.ref == 'refs/heads/main'
@@ -42,6 +47,14 @@ jobs:
       - name: Install pinned packages
         run: |
           pip install --quiet --only-binary=:all: pynacl==1.6.2 httpx==0.28.1
+
+      # Render mode only: the browser is installed on each worker (about a minute or two). Skipped while RENDER_ENABLED is 0.
+      # The install cannot follow the batch: the pulled jobs are sealed, so the workflow cannot see which of them ask for render.
+      - name: Install Playwright and Chromium (render mode only)
+        if: env.RENDER_ENABLED == '1'
+        run: |
+          pip install --quiet --only-binary=:all: playwright==1.49.1
+          python -m playwright install --with-deps chromium
 
       - name: Drain the queue (budget, threads and idle wait are set here)
         id: drain
