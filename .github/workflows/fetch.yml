@@ -26,7 +26,7 @@ concurrency:
 # Render mode (21 Dec 2026, off). "1" installs Playwright and Chromium on every worker and lets drain.py render the pages that ask for it.
 # Set it to "1" only after the render patch is applied and reviewed. It is a literal here, not a secret and not a variable.
 env:
-  RENDER_ENABLED: "0"
+  RENDER_ENABLED: "1"
 
 jobs:
   pull:
