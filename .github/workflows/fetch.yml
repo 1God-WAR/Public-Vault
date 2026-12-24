@@ -70,9 +70,9 @@ jobs:
 
       # Chain: when this worker took a job, start the next run now instead of waiting for the next schedule tick (GitHub
       # starts the 5-minute schedule only about every 90 minutes). Stops by itself: a run that takes no job does not chain,
-      # the depth is capped, and nothing is started while another run is already waiting.
+      # the depth is capped at 48 runs, and nothing is started while another run is already waiting.
       - name: Start the next run when jobs were taken
-        if: always() && steps.drain.outputs.worked == 'true' && github.event.inputs.depth < 6
+        if: always() && steps.drain.outputs.worked == 'true' && github.event.inputs.depth < 48
         env:
           GH_TOKEN: ${{ github.token }}
           DEPTH: ${{ github.event.inputs.depth || 0 }}
