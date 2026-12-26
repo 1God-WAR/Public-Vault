@@ -21,6 +21,8 @@ from html import unescape
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
+from email.utils import parsedate_to_datetime
+
 import httpx
 from nacl.bindings import crypto_box_SEALBYTES
 from nacl.public import PrivateKey, PublicKey, SealedBox
@@ -32,7 +34,9 @@ MAX_SEALED_BYTES = 10 * 1024 * 1024
 MAX_BYTES = 4_000_000
 MAX_FEED_RAW = 80_000_000  # ceiling for a feed that is streamed and compacted
 GRAPHQL_MAX_BYTES = 8_000_000  # one Storefront graphql.json answer (a page of products); a longer answer ends the job
-KEEP_HEADERS = ("content-type", "location", "last-modified", "x-wp-total", "x-wp-totalpages")
+# What a reader of the page accepts (26 Dec 2026). The name in User-Agent stays our bot's.
+ACCEPT_HEADERS = {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.5", "Accept-Language": "en-IN,en;q=0.9"}
+KEEP_HEADERS = ("content-type", "location", "last-modified", "x-wp-total", "x-wp-totalpages", "retry-after")
 MIN_DELAY = 1.5
 REDIRECTS = {301, 302, 303, 307, 308}
 
@@ -71,7 +75,8 @@ class Robots:
         path = _normalise((parts.path or "/") + (f"?{parts.query}" if parts.query else ""))
         if path == "/robots.txt":
             return True
-        short = re.split(r"[/\s]", agent.strip(), maxsplit=1)[0].lower()
+        named_bot = re.search(r"(?:catalogue|offer)researchbot", agent, re.I)  # the name may sit inside "Mozilla/5.0 (compatible; ...)"
+        short = (named_bot[0] if named_bot else re.split(r"[/\s]", agent.strip(), maxsplit=1)[0]).lower()
         named = [group for group in self.groups if short in group[0]] or [group for group in self.groups if "*" in group[0]]
         best = (-1, True)
         for _, rules in named:
@@ -125,6 +130,34 @@ REVIEWED_POST_URLS = frozenset({
 })
 
 
+def retry_seconds(value):
+    """Retry-After as seconds from now: a number or an HTTP date. An unreadable value counts as long."""
+    if value.strip().isdigit():
+        return int(value)
+    try:
+        return max(0, int(parsedate_to_datetime(value).timestamp() - time.time()))
+    except (TypeError, ValueError):
+        return 3600
+
+
+def failure_kind(error):
+    """The stop word of a request that got no answer. A kind only: the message can hold an address and is never kept."""
+    if isinstance(error, httpx.ConnectTimeout):
+        return "net_connect_timeout"
+    if isinstance(error, httpx.TimeoutException):
+        return "net_timeout"
+    text = str(error)
+    if re.search(r"getaddrinfo|name or service not known|name resolution|nodename nor servname|no address associated", text, re.I):
+        return "net_dns"
+    if re.search(r"\bssl\b|\btls\b|certificate|handshake", text, re.I):
+        return "net_tls"
+    if re.search(r"refused", text, re.I):
+        return "net_refused"
+    if re.search(r"reset|disconnected|closed|broken pipe", text, re.I):
+        return "net_reset"
+    return type(error).__name__
+
+
 def render_post(post, number):
     """The reviewed body: the template text with each {slot} replaced by an integer inside its range; None when a value is missing or out of range or the text is not JSON."""
     values = dict(post.get("values", {}))
@@ -155,6 +188,11 @@ class Site:
         self.brand = spec.get("brand") == 1
         # 15 Dec 2026 (owner): a configured store whose host has a recorded robots verdict is not read for robots.txt (same as the Cloudflare set).
         self.recorded = spec.get("robots_recorded") == 1
+        # DC-BRAND-HTTP-001 (owner, 26 Dec 2026): a listed brand with a broken certificate is read without certificate checks, on its own
+        # client, with no cookies kept. Stores never.
+        self.insecure = self.brand and spec.get("insecure_tls") == 1
+        if self.insecure:
+            self.client = httpx.Client(timeout=30, trust_env=False, verify=False)
         skip = base64.b64decode(spec.get("skip", ""))
         self.skip = {skip[n:n + 5] for n in range(0, len(skip), 5)}
 
@@ -200,8 +238,10 @@ class Site:
             return self.send_rendered(url)
         time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
         body = b""
+        if self.insecure:
+            self.client.cookies.clear()
         try:
-            with self.client.stream("GET", url, headers={"User-Agent": self.agent}) as response:
+            with self.client.stream("GET", url, headers={"User-Agent": self.agent, **ACCEPT_HEADERS}) as response:
                 if self.spec.get("compact") == 1 and response.status_code == 200 and urlsplit(url).path != "/robots.txt":
                     head = bytearray()
 
@@ -228,6 +268,12 @@ class Site:
         self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(body)).decode()})
         if response.headers.get("cf-mitigated") or response.headers.get("x-amzn-waf-action"):
             self.refuse(url, "challenge")
+        if response.status_code == 503 and "retry-after" in headers:
+            # 26 Dec 2026: the site says when to come back. A short wait is kept here; a longer one ends this site's job.
+            wait = retry_seconds(headers["retry-after"])
+            if wait > 60:
+                raise Stopped("retry_after")
+            self.last = time.monotonic() + wait
         if response.status_code in {401, 403, 429, 430}:
             self.refuse(url, f"http_{response.status_code}")
         if re.search(rb"<title[^>]*>\s*request rejected\b", raw_head, re.I):
@@ -237,7 +283,7 @@ class Site:
     def allowed(self, url):
         try:
             parts = urlsplit(url)
-            return parts.scheme == "https" and not parts.username and not parts.port and parts.netloc.removeprefix("www.") in self.hosts
+            return parts.scheme in (("https", "http") if self.brand else ("https",)) and not parts.username and not parts.port and parts.netloc.removeprefix("www.") in self.hosts
         except ValueError:
             return False
 
@@ -260,12 +306,13 @@ class Site:
 
     def get(self, url):
         """(address, body) or None. Redirects stay on the site, and every host's robots.txt is read first."""
+        again = set()
         for _ in range(5):
             if time.monotonic() > self.deadline:
                 raise Stopped("time")
             if not self.allowed(url):
                 return None
-            base = "https://" + urlsplit(url).netloc
+            base = f"{urlsplit(url).scheme}://{urlsplit(url).netloc}"
             if base not in self.rules:
                 if self.brand or self.recorded:
                     self.rules[base] = Robots()  # brand or recorded host: no robots.txt read, nothing disallowed by it
@@ -280,7 +327,11 @@ class Site:
                 time.sleep(self.delay * 3)
                 status, headers, body = self.send(url)
             if status in REDIRECTS and headers.get("location"):
-                url = urljoin(url, headers["location"]).split("#")[0]
+                target = urljoin(url, headers["location"]).split("#")[0]
+                if self.brand and target == url and url not in again:  # a brand page that redirects to itself to set a cookie (rode): once more
+                    again.add(url)
+                    self.seen.discard(url)
+                url = target
                 continue
             return (url, body) if status in {200, 206} else None
         return None
@@ -362,7 +413,7 @@ class Site:
 
     def post(self, url, body, post):
         """One reviewed POST (acer-in, panasonic-in; 15 Dec 2026). The headers are the reviewed content type and the listed Store header only."""
-        head = {"User-Agent": self.agent, "Content-Type": post["content_type"], "Accept": "application/json"}
+        head = {"User-Agent": self.agent, "Content-Type": post["content_type"], "Accept": "application/json", "Accept-Language": ACCEPT_HEADERS["Accept-Language"]}
         head.update({name: value for name, value in post.get("headers", {}).items() if name.lower() in POST_HEADERS})
         if self.blocked(url):
             raise Stopped("refused_earlier")
@@ -490,6 +541,7 @@ class Site:
                 found = self.from_pages(list(spec["starts"]))
                 if len(set(found)) < 10:
                     found += self.from_maps([*self.maps[:4], f"https://{urlsplit(first).netloc}/sitemap.xml"])
+            failed, last = 0, None
             for url in dict.fromkeys(found):
                 if self.known(url):
                     continue
@@ -499,10 +551,15 @@ class Site:
                 pages += 1
                 try:
                     self.get(re.sub(spec["detail"][0], spec["detail"][1], url) if spec.get("detail") else url)
-                except httpx.HTTPError:
+                except httpx.HTTPError as error:
+                    failed, last = failed + 1, error
                     continue
+            if pages and failed == pages:  # not one page answered: say why, so the read is not taken as a whole one
+                reason = failure_kind(last)
         except Stopped as stop:
             reason = str(stop)
+        except httpx.TransportError as error:
+            reason = failure_kind(error)
         except Exception as error:
             reason = type(error).__name__
         self.result.add({"site": spec["id"], "reason": reason, "pages": pages})
@@ -519,7 +576,13 @@ def run(job, folder, client=None):
         result = Result(folder, job["result_key"])
         shared = client or httpx.Client(timeout=30, trust_env=False)
         for spec in specs:
-            Site(spec, job["agent"], result, deadline, shared, refused).run()
+            # 26 Dec 2026: a row with http2 asks over HTTP/2 when the site offers it. Name, contact and every other rule are unchanged.
+            own = None if client or not spec.get("http2") else httpx.Client(timeout=30, trust_env=False, http2=True)
+            try:
+                Site(spec, job["agent"], result, deadline, own or shared, refused).run()
+            finally:
+                if own:
+                    own.close()
             result.flush()
 
     with ThreadPoolExecutor(min(16, len(lanes) or 1)) as pool:

@@ -46,7 +46,7 @@ jobs:
           python-version: '3.12'
       - name: Install pinned packages
         run: |
-          pip install --quiet --only-binary=:all: pynacl==1.6.2 httpx==0.28.1
+          pip install --quiet --only-binary=:all: pynacl==1.6.2 httpx==0.28.1 h2==4.3.0 hpack==4.1.0 hyperframe==6.1.0
 
       # Render mode only: the browser is installed on each worker (about a minute or two). Skipped while RENDER_ENABLED is 0.
       # The install cannot follow the batch: the pulled jobs are sealed, so the workflow cannot see which of them ask for render.
