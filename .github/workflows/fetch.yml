@@ -1,6 +1,6 @@
 name: Pull runner
 
-# Passive runner. Each run starts six parallel workers; every worker runs four jobs side by side (drain.py). A job is one
+# Passive runner. Each run starts ten parallel workers; every worker runs four jobs side by side (drain.py). A job is one
 # sealed unit taken from the private queue, run by the generic fetcher, and returned sealed. The queue decides what may go
 # out: one job per site per hour, per-group limits across all workers, a daily page cap. Nothing here sees a plain job or
 # result; the log shows status codes and counts only. Nothing is cached and nothing is kept as an artifact.
@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        worker: [1, 2, 3, 4, 5, 6]
+        worker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
