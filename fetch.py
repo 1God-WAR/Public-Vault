@@ -8,7 +8,6 @@ before it is written.
 """
 
 import base64
-import gzip
 import hashlib
 import json
 import os
@@ -32,6 +31,7 @@ from feed_compact import compact_body
 BATCH = 100
 MAX_SEALED_BYTES = 10 * 1024 * 1024
 MAX_BYTES = 4_000_000
+SITEMAP_MAX_BYTES = 32_000_000  # a sitemap longer than MAX_BYTES is read on in Range windows, up to this much in all
 MAX_FEED_RAW = 80_000_000  # ceiling for a feed that is streamed and compacted
 GRAPHQL_MAX_BYTES = 8_000_000  # one Storefront graphql.json answer (a page of products); a longer answer ends the job
 # What a reader of the page accepts (26 Dec 2026). The name in User-Agent stays our bot's.
@@ -336,6 +336,45 @@ class Site:
             return (url, body) if status in {200, 206} else None
         return None
 
+    def window(self, url, start):
+        """The bytes of url from start (at most MAX_BYTES), or None: the server ignored Range, the file has ended or the answer does not fit.
+        Paced and refused like any request. Nothing is added to the result."""
+        time.sleep(max(0.0, self.delay - (time.monotonic() - self.last)))
+        head = {"User-Agent": self.agent, **ACCEPT_HEADERS, "Accept-Encoding": "identity", "Range": f"bytes={start}-{start + MAX_BYTES - 1}"}
+        part = b""
+        try:
+            with self.client.stream("GET", url, headers=head) as response:
+                status, headers = response.status_code, response.headers
+                if status in {401, 403, 429, 430}:
+                    self.refuse(url, f"http_{status}")
+                if headers.get("cf-mitigated") or headers.get("x-amzn-waf-action"):
+                    self.refuse(url, "challenge")
+                if status != 206 or not headers.get("content-range", "").startswith(f"bytes {start}-") or headers.get("content-encoding", "identity") != "identity":
+                    return None  # a 200 is the whole file again: the stream is closed unread
+                for chunk in response.iter_bytes():
+                    part += chunk
+                    if len(part) >= MAX_BYTES:
+                        break
+        finally:
+            self.last = time.monotonic()
+        return part[:MAX_BYTES] or None
+
+    def rest_of(self, url, body):
+        """A sitemap that was cut at MAX_BYTES, continued. Whatever was read is kept if a window fails."""
+        while MAX_BYTES < len(body) < SITEMAP_MAX_BYTES:
+            if time.monotonic() > self.deadline:
+                break
+            try:
+                part = self.window(url, len(body))
+            except httpx.TransportError:
+                break
+            if not part:
+                break
+            body += part
+            if len(part) < MAX_BYTES:
+                break
+        return body
+
     def wanted(self, url):
         spec, path = self.spec, urlsplit(url).path
         return (self.allowed(url) and bool(re.search(spec["include"], url, re.I)) and not any(re.search(rule, path if n == 0 else url, re.I) for n, rule in enumerate(spec.get("exclude", [])))
@@ -349,8 +388,9 @@ class Site:
                 continue
             seen.add(url)
             got = self.get(url)
-            body = got[1] if got else b""
-            body = gzip.decompress(body)[:MAX_BYTES * 2] if body[:2] == b"\x1f\x8b" else body
+            body = self.rest_of(got[0], got[1]) if got else b""
+            # A gzip file that is still cut gives what it holds.
+            body = zlib.decompressobj(31).decompress(body, SITEMAP_MAX_BYTES) if body[:2] == b"\x1f\x8b" else body
             for item in re.findall(r"<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)", body.decode("utf-8", "replace")):
                 item = unescape(item)
                 if re.search(r"\.xml(?:\.gz)?(?:$|\?)", item):
