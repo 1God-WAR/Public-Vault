@@ -207,9 +207,9 @@ class Site:
         return hashlib.sha256(url.encode()).digest()[:5] in self.skip
 
     def rendered_url(self, url):
-        """21 Dec 2026 (owner): a page of a render spec is loaded in the browser. robots.txt and feeds (xml, json) stay plain."""
+        """A render spec is asked through the browser, feeds too (an answer that is not HTML comes back as it is). robots.txt stays plain."""
         path = urlsplit(url).path
-        return self.spec.get("render") is True and path != "/robots.txt" and not re.search(r"\.(xml|json)(\.gz)?$", path, re.I)
+        return self.spec.get("render") is True and path != "/robots.txt"
 
     def send_rendered(self, url):
         """One page of a render spec: drain.render_page loads it in headless Chromium. The row has the plain shape plus rendered and ms.

@@ -8,5 +8,9 @@ ways; this repository holds no targets, no lists and no keys.
 
 Files: `fetch.yml` (the workflow, six matrix workers), `drain.py` (one worker's loop), `fetch.py` (the fetcher, unchanged).
 
+A job may ask for a page to be loaded in headless Chromium. The browser uses the job's own agent name through no proxy and with no
+disguise. A refusal or a challenge stops the site at the response, before any script of that page runs. Images, media, fonts,
+analytics and challenge scripts are never requested, and only tabs and accordions are opened.
+
 Repository secrets: `OPEN_KEY`, `GH_RUNNER_TOKEN`. Repository variable: `RUNNER_QUEUE_URL`.
 Logs show status codes and counts only.

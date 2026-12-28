@@ -14,12 +14,13 @@ The queue keeps the limits, not this script: one job per site per hour, the dail
 FETCH_CAP_S is only a safety net, so a job always finishes and uploads inside its lease.
 
 Render mode (21 Dec 2026): render_page() loads one page in headless Chromium for a site whose job asks for it (the fetcher
-calls it for those pages only). It is off unless RENDER_ENABLED is 1, it is imported only when it runs, and it never
-clicks, fills or submits anything. A plain job never reaches it.
+calls it for those pages only). It is off unless RENDER_ENABLED is 1, it is imported only when it runs, it opens only tabs
+and accordions, and it never fills or submits anything. A plain job never reaches it.
 
 Prints status codes and counts only. Never prints a job id, a site, a URL, a token or a body.
 """
 
+import base64
 import glob
 import json
 import os
@@ -42,17 +43,36 @@ TAKE_TIMEOUT_S = 30  # the queue's own answer is quick (the old curl step used 3
 RESULT_TIMEOUT_S = 120  # one sealed part (the old curl step used 120 seconds)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# Render mode (21 Dec 2026). Off unless the workflow sets RENDER_ENABLED to 1; the install step of fetch.yml follows the same flag.
+# Render mode (21 Dec 2026; hardened 28 Dec 2026). Off unless the workflow sets RENDER_ENABLED to 1; the install step of fetch.yml
+# follows the same flag. The browser keeps its own network stack and says who it is with the job's agent: no disguise, no
+# fingerprint change, no proxy. A refusal or a challenge is stopped at the response, before the page is parsed or a script runs,
+# so nothing is ever solved or waited out.
 RENDER_ON = os.environ.get("RENDER_ENABLED", "0").strip() == "1"
 RENDER_WAIT_S = 20  # hard cap on one page: the load and the wait for the network to go idle
 RENDER_BODY_CAP = 4_000_000  # the fetcher's own body cap (MAX_BYTES): a longer page is cut here, as a plain fetch is
+RENDER_MAX_REQUESTS = 200  # requests one page may make
+RENDER_MAX_CLICKS = 20  # tabs and accordions opened on one page
+SMALL_PAGE = 15_000  # the marks below count only on a page this short: an ordinary page may carry the same words
 RENDER_VIEWPORT = {"width": 1280, "height": 800}  # fixed, so every page is laid out the same way
-RENDER_BLOCKED = frozenset({"image", "font", "media", "stylesheet"})  # request types the browser never makes
+RENDER_BLOCKED = frozenset({"Image", "Font", "Media", "Stylesheet", "Ping", "TextTrack", "WebSocket"})  # never requested
+BLOCKED_URL = re.compile(  # analytics, adverts and known challenge or captcha scripts: never requested
+    r"google-analytics\.|googletagmanager\.|googlesyndication\.|doubleclick\.|facebook\.net/|hotjar\.|clarity\.ms|mixpanel\.|"
+    r"nr-data\.|newrelic\.|adobedtm\.|omtrdc\.|demdex\.|scorecardresearch\.|insights\.min\.js|/gtag/js|/analytics\.js|"
+    r"/cdn-cgi/challenge|//challenges\.|/recaptcha/|hcaptcha\.|captcha-delivery\.|datadome|perimeterx|px-cdn|px-cloud|"
+    r"arkoselabs\.|funcaptcha|awswaf\.|_Incapsula_Resource|sgcaptcha|/kpsdk/|prophaze", re.I)
 REFUSED_STATUS = {401, 403, 429, 430, 503}  # the statuses the fetcher stops a host on (fetch.py: the same set)
+REDIRECT_STATUS = {301, 302, 303, 307, 308}
 CHALLENGE_HEADERS = ("cf-mitigated", "x-amzn-waf-action")  # the challenge headers the fetcher already reads
 CHALLENGE_PAGE = re.compile(rb"<title[^>]*>\s*request rejected\b", re.I)  # the refusal page the fetcher already reads
-CHALLENGE_DOM = re.compile(rb"challenge-platform")  # the script of a challenge interstitial in the rendered page
+CHALLENGE_MARK = re.compile(rb"_cf_chl_opt|<title[^>]*>\s*just a moment", re.I)  # an interstitial, whatever its size
+SMALL_MARK = re.compile(
+    rb"<title[^>]*>\s*(?:attention required|access denied|checking your browser|human verification|are you a robot)|"
+    rb"prophaze-botmodule|probot_session=|_Incapsula_Resource|captcha-delivery\.com|sgcaptcha|awsWafCookieDomainList|gokuProps|"
+    rb"sec-if-cpt|px-captcha", re.I)
 RENDER_LOCK = threading.Lock()  # one page at a time on this worker
+LEAVES_PAGE = """e => !!e.closest('form') || e.disabled === true || (e.getAttribute('type') || '').toLowerCase() === 'submit'
+  || (e.tagName === 'A' && !/^(#|javascript:|$)/i.test(e.getAttribute('href') || ''))"""
+PANEL = "e => { const p = document.getElementById(e.getAttribute('aria-controls') || ''); return p ? [p.id, p.outerHTML] : null; }"
 
 
 class RenderStop(Exception):
@@ -65,20 +85,124 @@ class RenderStop(Exception):
         self.status = status
 
 
-def _route(route):
-    """Abort the request types render mode never makes; every other request goes through unchanged."""
-    if route.request.resource_type in RENDER_BLOCKED:
-        route.abort()
-    else:
-        route.continue_()
+def challenge_reason(body):
+    """The stop word of a refusal or challenge page, or None."""
+    if CHALLENGE_PAGE.search(body):
+        return "request_rejected"
+    if CHALLENGE_MARK.search(body) or (len(body) < SMALL_PAGE and SMALL_MARK.search(body)):
+        return "challenge"
+    return None
+
+
+class _Gate:
+    """Every request of one page passes here (the browser's Fetch domain). state: loaded and clicking say which phase the
+    page is in; stop holds the RenderStop of the main document; raw holds an answer that is returned without rendering."""
+
+    def __init__(self, session, frame):
+        self.session, self.frame = session, frame
+        self.count, self.document, self.stop, self.raw = 0, None, None, None
+        self.loaded = self.clicking = False
+
+    def paused(self, event):
+        number = event["requestId"]
+        try:
+            if "responseStatusCode" in event or "responseErrorReason" in event:
+                allow = self.answer(event)
+            else:
+                allow = self.request(event)
+        except Exception:  # anything unexpected: the request does not go on
+            self.stop = self.stop or RenderStop("render_error")
+            allow = False
+        try:
+            if allow:
+                self.session.send("Fetch.continueRequest", {"requestId": number})
+            elif event.get("resourceType") == "Document" and self.document != (event.get("networkId") or number):
+                # A further page or a frame gets "204 No Content", so the page already open stays as it is.
+                self.session.send("Fetch.fulfillRequest", {"requestId": number, "responseCode": 204})
+            else:
+                self.session.send("Fetch.failRequest", {"requestId": number, "errorReason": "BlockedByClient"})
+        except Exception:  # the page is already closing
+            pass
+
+    def request(self, event):
+        kind, request = event["resourceType"], event["request"]
+        if kind in RENDER_BLOCKED:
+            return False
+        if kind == "Document":
+            # One document: no frame, no reload and no second page, whether a script or a click asked for it.
+            if event.get("frameId") != self.frame or self.document is not None:
+                return False
+            self.document = event.get("networkId") or event["requestId"]
+            return True
+        if BLOCKED_URL.search(request["url"]):
+            return False
+        if self.clicking and request["method"] not in ("GET", "HEAD"):
+            return False
+        self.count += 1
+        return self.count <= RENDER_MAX_REQUESTS
+
+    def answer(self, event):
+        """The main document's answer, seen before the browser reads it."""
+        if "responseErrorReason" in event:
+            return False
+        status = event["responseStatusCode"]
+        headers = {item["name"].lower(): item["value"] for item in event.get("responseHeaders", [])}
+        if status in REFUSED_STATUS:
+            self.stop = RenderStop(f"http_{status}", status)
+            return False
+        if any(name in headers for name in CHALLENGE_HEADERS):
+            self.stop = RenderStop("challenge", status)
+            return False
+        if status in REDIRECT_STATUS:  # never followed here: the fetcher follows it, with its host rule and its delay
+            self.raw = {"status": status, "headers": headers, "body": b""}
+            return False
+        got = self.session.send("Fetch.getResponseBody", {"requestId": event["requestId"]})
+        body = base64.b64decode(got["body"]) if got.get("base64Encoded") else got["body"].encode("utf-8")
+        reason = challenge_reason(body)
+        if reason:
+            self.stop = RenderStop(reason, status)
+            return False
+        if "html" not in headers.get("content-type", "").lower():  # JSON, XML, a feed: the answer's own bytes
+            self.raw = {"status": status, "headers": headers, "body": body[:RENDER_BODY_CAP]}
+            return False
+        self.status, self.headers = status, headers
+        return True
+
+
+def _open_panels(page, errors):
+    """Open the page's ordinary accordions and tabs. Returns the HTML of panels the page removed again (one tab at a time)."""
+    kept = {}
+    controls = [page.locator("summary"), page.get_by_role("tab", selected=False, include_hidden=True),
+                page.get_by_role("button", expanded=False, include_hidden=True)]
+    found = []
+    for group in controls:
+        for element in group.all()[:RENDER_MAX_CLICKS * 3]:
+            try:
+                if not element.evaluate(LEAVES_PAGE, timeout=500):
+                    found.append((bool(re.search("spec|technical|feature|detail", element.text_content(timeout=500) or "", re.I)), len(found), element))
+            except errors:
+                pass
+    # Specification tabs last, so their panel is the one left open. When there are more controls than clicks, they are kept.
+    for _, _, element in sorted(found, key=lambda item: item[:2])[-RENDER_MAX_CLICKS:]:
+        try:
+            element.dispatch_event("click", timeout=500)
+            page.wait_for_timeout(150)
+            panel = element.evaluate(PANEL, timeout=500)
+            if panel:
+                kept[panel[0]] = panel[1]
+        except errors:
+            pass
+    now = page.content()
+    return "".join(html for name, html in kept.items() if f'id="{name}"' not in now)
 
 
 def render_page(url, agent):
     """Load one page in headless Chromium. Returns {"status", "headers", "body", "rendered": True, "ms"}.
 
-    body is the rendered HTML as bytes, cut at RENDER_BODY_CAP. A refusal (401, 403, 429, 430, a challenge header or a
-    challenge page) raises RenderStop with its exact status, and a page that does not load raises RenderStop too. Nothing
-    is clicked, filled or submitted, and dialogs are dismissed. The browser starts only here.
+    body is the rendered HTML as bytes, cut at RENDER_BODY_CAP; an answer that is not HTML is returned as it came, and a
+    redirect is returned unfollowed. A refusal (401, 403, 429, 430, 503, a challenge header or a challenge page) raises
+    RenderStop with its exact status before any script of that page runs, and a page that does not load raises RenderStop
+    too. Only tabs and accordions are opened; nothing is filled or submitted, and dialogs are dismissed.
     """
     if not RENDER_ON:
         raise RenderStop("render_off")
@@ -90,37 +214,49 @@ def render_page(url, agent):
         began = time.monotonic()
         cap_ms = RENDER_WAIT_S * 1000
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+            # Frames stay in the page's own process, so their requests pass the gate too.
+            browser = playwright.chromium.launch(headless=True, args=["--no-proxy-server", "--disable-features=IsolateOrigins,site-per-process"])
             try:
-                context = browser.new_context(user_agent=agent, viewport=RENDER_VIEWPORT, accept_downloads=False)
+                context = browser.new_context(user_agent=agent, viewport=RENDER_VIEWPORT, accept_downloads=False, service_workers="block")
                 page = context.new_page()
                 page.on("dialog", lambda dialog: dialog.dismiss())
-                page.route("**/*", _route)
+                page.on("popup", lambda popup: popup.close())
+                session = context.new_cdp_session(page)
+                gate = _Gate(session, session.send("Page.getFrameTree")["frameTree"]["frame"]["id"])
+                session.on("Fetch.requestPaused", gate.paused)
+                session.send("Fetch.enable", {"patterns": [{"urlPattern": "*", "requestStage": "Request"},
+                                                           {"urlPattern": "*", "resourceType": "Document", "requestStage": "Response"}]})
+                extra = ""
                 try:
-                    response = page.goto(url, wait_until="domcontentloaded", timeout=cap_ms)
-                    left = max(1, cap_ms - int((time.monotonic() - began) * 1000))
-                    try:
-                        page.wait_for_load_state("networkidle", timeout=left)
-                    except PlaywrightTimeout:
-                        pass  # still busy at the cap: the page as it stands is the result
+                    page.goto(url, wait_until="commit", timeout=cap_ms)
+                    # A page that asks for a second document may never report that it loaded: it is taken as it stands at the cap.
+                    for state in ("domcontentloaded", "networkidle"):
+                        try:
+                            page.wait_for_load_state(state, timeout=max(1, cap_ms - int((time.monotonic() - began) * 1000)))
+                        except PlaywrightTimeout:
+                            pass
+                    gate.loaded = True
+                    reason = challenge_reason(page.content().encode("utf-8"))
+                    if reason:
+                        raise RenderStop(reason, gate.status)
+                    if not gate.stop:
+                        gate.clicking = True
+                        extra = _open_panels(page, PlaywrightError)
                     content = page.content()
                 except PlaywrightTimeout:
-                    raise RenderStop("render_timeout")
+                    raise gate.stop or RenderStop("render_timeout")
                 except PlaywrightError:
-                    raise RenderStop("render_error")
-                status = response.status if response is not None else 0
-                headers = {name.lower(): value for name, value in (response.headers.items() if response is not None else [])}
-                if status in REFUSED_STATUS:
-                    raise RenderStop(f"http_{status}", status)
-                if any(name in headers for name in CHALLENGE_HEADERS):
-                    raise RenderStop("challenge", status)
-                body = content.encode("utf-8")
-                if CHALLENGE_PAGE.search(body):
-                    raise RenderStop("request_rejected", status)
-                if CHALLENGE_DOM.search(body):
-                    raise RenderStop("challenge", status)
-                return {"status": status, "headers": headers, "body": body[:RENDER_BODY_CAP], "rendered": True,
-                        "ms": int((time.monotonic() - began) * 1000)}
+                    if gate.raw is None:
+                        raise gate.stop or RenderStop("render_error")
+                if gate.stop:
+                    raise gate.stop
+                if gate.raw is not None:
+                    return {**gate.raw, "rendered": True, "ms": int((time.monotonic() - began) * 1000)}
+                if extra:
+                    head, mark, tail = content.rpartition("</body>")
+                    content = head + extra + mark + tail if mark else content + extra
+                return {"status": gate.status, "headers": gate.headers, "body": content.encode("utf-8")[:RENDER_BODY_CAP],
+                        "rendered": True, "ms": int((time.monotonic() - began) * 1000)}
             finally:
                 browser.close()
 
