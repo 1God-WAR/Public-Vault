@@ -615,7 +615,9 @@ def run(job, folder, client=None):
     def lane(specs):
         result = Result(folder, job["result_key"])
         shared = client or httpx.Client(timeout=30, trust_env=False)
-        for spec in specs:
+        for number, spec in enumerate(specs):
+            if number:  # 28 Dec 2026: a site's next list keeps the same gap as two pages of one list
+                time.sleep(max(MIN_DELAY, spec.get("delay", MIN_DELAY)))
             # 26 Dec 2026: a row with http2 asks over HTTP/2 when the site offers it. Name, contact and every other rule are unchanged.
             own = None if client or not spec.get("http2") else httpx.Client(timeout=30, trust_env=False, http2=True)
             try:
