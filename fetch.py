@@ -382,7 +382,8 @@ class Site:
 
     def from_maps(self, queue):
         seen, found = set(), []
-        while queue and len(seen) < 25 and len(found) < 6000:
+        cap = max(25, min(len(self.spec["starts"]), 50))  # a job that lists its pages reads up to 50 of them; a sitemap walk stays at 25 files
+        while queue and len(seen) < cap and len(found) < 6000:
             url = queue.pop(0)
             if url in seen:
                 continue
