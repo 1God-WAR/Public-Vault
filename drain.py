@@ -36,7 +36,8 @@ import urllib.request
 
 BUDGET_S = int(os.environ.get("DRAIN_BUDGET_S", "600"))  # no new job is taken after this many seconds on this worker
 THREADS = max(1, min(8, int(os.environ.get("DRAIN_THREADS", "1"))))  # jobs run side by side on this worker
-LANE = os.environ.get("DRAIN_LANE", "")  # which kind of job this worker takes: brand, store or pw; empty takes any
+LANE = os.environ.get("DRAIN_LANE", "")  # which kind of job this worker takes first: brand, store or pw; empty takes any
+ANY_WHEN_EMPTY = os.environ.get("DRAIN_ANY", "0") == "1"  # with a lane: when it has nothing to hand out, take any waiting job
 IDLE_S = max(0, int(os.environ.get("DRAIN_IDLE_S", "0")))  # loop 0 keeps asking this long after the last job (0 = stop at the first 204)
 POLL_S = max(1, int(os.environ.get("DRAIN_POLL_S", "60")))  # seconds between two asks while waiting
 FETCH_CAP_S = 1500  # 25 minutes: the fetcher's own stop per job; the queue's lease is 30 minutes
@@ -325,6 +326,8 @@ def loop(index, base, token, workdir, started, stats, stop):
     last_job = time.monotonic()
     while not stop.is_set() and time.monotonic() - started < BUDGET_S:
         status, body = call(base, token, "GET", "/jobs/next" + (f"?lane={LANE}" if LANE in ("brand", "store", "pw") else ""))
+        if status == 204 and ANY_WHEN_EMPTY and LANE:  # the same pacing and limits apply: the queue keeps them
+            status, body = call(base, token, "GET", "/jobs/next")
         print(f"queue_status={status}", flush=True)
         if status == 204:  # nothing may go out now (empty, or every waiting site is inside its hour)
             if index == 0 and IDLE_S and time.monotonic() - last_job < IDLE_S:

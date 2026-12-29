@@ -40,7 +40,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1-10 brand work, 11-13 store work, 14-17 browser work (drain.py DRAIN_LANE). GitHub runs about 20 jobs at once.
+        # 1-10 brand work, 11-13 store work, 14-17 browser work first (drain.py DRAIN_LANE); a worker whose own kind has
+        # nothing to hand out takes any waiting job (DRAIN_ANY). GitHub runs about 20 jobs at once.
         worker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -76,7 +77,9 @@ jobs:
           DRAIN_BUDGET_S: "2400"
           DRAIN_THREADS: ${{ matrix.worker > 13 && '2' || '4' }}
           DRAIN_LANE: ${{ matrix.worker <= 10 && 'brand' || matrix.worker <= 13 && 'store' || 'pw' }}
-          DRAIN_IDLE_S: "900"
+          DRAIN_ANY: "1"
+          # Only four workers wait for later jobs; the others stop when nothing may go out, and the next run brings them back.
+          DRAIN_IDLE_S: ${{ (matrix.worker == 1 || matrix.worker == 2 || matrix.worker == 11 || matrix.worker == 14) && '900' || '0' }}
           DRAIN_POLL_S: "180"
         run: python drain.py
 
