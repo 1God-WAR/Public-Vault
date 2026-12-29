@@ -13,6 +13,10 @@ on:
         description: "Chain depth (set by the workflow itself; leave 0)"
         required: false
         default: "0"
+      idle:
+        description: "Runs in a row that took no job (set by the workflow itself; leave 0)"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
@@ -77,13 +81,31 @@ jobs:
         run: python drain.py
 
       # Chain: when this worker took a job, start the next run now instead of waiting for the next schedule tick (GitHub
-      # starts the 5-minute schedule only about every 90 minutes). Stops by itself: a run that takes no job does not chain,
-      # the depth is capped at 48 runs, and nothing is started while another run is already waiting.
+      # starts the 5-minute schedule only every few hours). The depth is capped at 500 runs, and nothing is started while
+      # another run is already waiting. A run where no worker took a job is continued by the keep job below.
       - name: Start the next run when jobs were taken
-        if: always() && steps.drain.outputs.worked == 'true' && github.event.inputs.depth < 48
+        if: always() && steps.drain.outputs.worked == 'true' && github.event.inputs.depth < 500
         env:
           GH_TOKEN: ${{ github.token }}
           DEPTH: ${{ github.event.inputs.depth || 0 }}
         run: |
-          waiting=$(gh run list --workflow fetch.yml --status queued --json databaseId --jq length)
+          waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow fetch.yml --limit 20 --json status --jq '[.[] | select(.status == "queued" or .status == "pending")] | length')
           if [ "$waiting" = "0" ]; then gh workflow run fetch.yml --ref main -f depth=$((DEPTH + 1)); fi
+
+  # An idle run must not end the chain: jobs are queued every 15 minutes or so, and the schedule may not fire for hours
+  # (29 Dec 2026: 177 jobs waited). Runs only after every worker is done; a worker that took a job has already queued
+  # the next run, so this does nothing then. Stops after 8 idle runs in a row (about two hours).
+  keep:
+    needs: pull
+    if: always() && github.ref == 'refs/heads/main' && github.event.inputs.idle < 8 && github.event.inputs.depth < 500
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the next run when none is waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPTH: ${{ github.event.inputs.depth || 0 }}
+          IDLE: ${{ github.event.inputs.idle || 0 }}
+        run: |
+          waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow fetch.yml --limit 20 --json status --jq '[.[] | select(.status == "queued" or .status == "pending")] | length')
+          if [ "$waiting" = "0" ]; then gh workflow run fetch.yml -R "$GITHUB_REPOSITORY" --ref main -f depth=$((DEPTH + 1)) -f idle=$((IDLE + 1)); fi
