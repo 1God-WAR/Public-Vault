@@ -6,8 +6,8 @@ fetcher on it (fetch.py), returns the sealed result parts (POST /results), and r
 different sites only (one job per site per hour) and keeps the per-group limits across every loop of every worker, so
 the loops never need to know which site or group a job is. A loop stops when the queue answers 204 (nothing may go
 out now), or when this worker's budget is spent (no new job is taken after BUDGET_S seconds). With IDLE_S above zero,
-loop 0 keeps asking every POLL_S seconds until IDLE_S seconds have passed without a job, so a job queued a little
-later is taken by the run that is already open; the other loops stop at the first 204.
+every loop keeps asking every POLL_S seconds until IDLE_S seconds have passed without a job of its own, so jobs queued
+later are taken side by side by the run that is already open.
 
 The queue keeps the limits, not this script: one job per site per hour, the daily page cap, holds and blocked rungs,
 5 MB a part, 200 results kept, a 30-minute lease per job. A job's own run stops at its `minutes` inside fetch.py;
@@ -38,7 +38,7 @@ BUDGET_S = int(os.environ.get("DRAIN_BUDGET_S", "600"))  # no new job is taken a
 THREADS = max(1, min(8, int(os.environ.get("DRAIN_THREADS", "1"))))  # jobs run side by side on this worker
 LANE = os.environ.get("DRAIN_LANE", "")  # which kind of job this worker takes first: brand, store or pw; empty takes any
 ANY_WHEN_EMPTY = os.environ.get("DRAIN_ANY", "0") == "1"  # with a lane: when it has nothing to hand out, take any waiting job
-IDLE_S = max(0, int(os.environ.get("DRAIN_IDLE_S", "0")))  # loop 0 keeps asking this long after the last job (0 = stop at the first 204)
+IDLE_S = max(0, int(os.environ.get("DRAIN_IDLE_S", "0")))  # a loop keeps asking this long after its last job (0 = stop at the first 204)
 POLL_S = max(1, int(os.environ.get("DRAIN_POLL_S", "60")))  # seconds between two asks while waiting
 FETCH_CAP_S = 1500  # 25 minutes: the fetcher's own stop per job; the queue's lease is 30 minutes
 TAKE_TIMEOUT_S = 30  # the queue's own answer is quick (the old curl step used 30 seconds)
@@ -330,7 +330,7 @@ def loop(index, base, token, workdir, started, stats, stop):
             status, body = call(base, token, "GET", "/jobs/next")
         print(f"queue_status={status}", flush=True)
         if status == 204:  # nothing may go out now (empty, or every waiting site is inside its hour)
-            if index == 0 and IDLE_S and time.monotonic() - last_job < IDLE_S:
+            if IDLE_S and time.monotonic() - last_job < IDLE_S:
                 stop.wait(POLL_S)
                 continue
             break
