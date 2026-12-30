@@ -163,7 +163,8 @@ def image_text(data):
     """The text Tesseract reads in one image, or b"" when it cannot (not installed, unreadable, too slow). The image is never kept."""
     try:
         done = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "3"], input=data, stdout=subprocess.PIPE,
-                              stderr=subprocess.DEVNULL, timeout=60, check=False)
+                              # The image is untrusted: the reader gets no token and no key, only what it needs to be found and to run.
+                              stderr=subprocess.DEVNULL, timeout=60, check=False, env={"PATH": os.environ.get("PATH", ""), "OMP_THREAD_LIMIT": "1"})
     except (OSError, subprocess.TimeoutExpired):
         return b""
     return done.stdout[:100_000] if done.returncode == 0 else b""
