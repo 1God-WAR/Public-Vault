@@ -108,8 +108,8 @@ jobs:
       - name: Drain the queue (budget, threads and idle wait are set here)
         id: drain
         env:
-          QUEUE_URL: ${{ vars.RUNNER_QUEUE_URL }}
-          GH_RUNNER_TOKEN: ${{ secrets.GH_RUNNER_TOKEN }}
+          QUEUE_URL: ${{ secrets.HOST_QUEUE_URL || vars.RUNNER_QUEUE_URL }}
+          GH_RUNNER_TOKEN: ${{ secrets.HOST_QUEUE_URL && secrets.HOST_RUNNER_TOKEN || secrets.GH_RUNNER_TOKEN }}
           OPEN_KEY: ${{ secrets.OPEN_KEY }}
           DRAIN_BUDGET_S: "2400"
           DRAIN_THREADS: ${{ matrix.worker > 13 && '2' || '4' }}
