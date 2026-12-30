@@ -58,7 +58,38 @@ jobs:
 
       - name: Install Tesseract (image text only)
         if: env.OCR_ENABLED == '1'
+        continue-on-error: true # a missing reader gives empty text; fetching must go on
         run: sudo apt-get install --yes --quiet=2 --no-install-recommends tesseract-ocr tesseract-ocr-eng > /dev/null || (sudo apt-get update --quiet=2 && sudo apt-get install --yes --quiet=2 --no-install-recommends tesseract-ocr tesseract-ocr-eng > /dev/null)
+
+      - name: Install RapidOCR (image text only)
+        if: env.OCR_ENABLED == '1'
+        continue-on-error: true # a missing reader gives empty text; fetching must go on
+        run: |
+          started=$SECONDS
+          cat > "$RUNNER_TEMP/ocr.txt" <<'PINS'
+          rapidocr==3.10.1 --hash=sha256:2ee479ab844a802aaffb22b8dd3ae05b5a5f73094578cfdd533c16bf8431a31d
+          onnxruntime==1.32.0 --hash=sha256:99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8
+          pyclipper==1.4.0 --hash=sha256:d1f807e2b4760a8e5c6d6b4e8c1d71ef52b7fe1946ff088f4fa41e16a881a5ca
+          opencv-python-headless==5.1.0.95 --hash=sha256:93cc83677f07791a9d3284bb6b9bbf7c2ffcca05aabcee239e68ca4abaf50aa1 --hash=sha256:7d387d4a64abe0c737440d38b5a90822f9bbcc10c8ce06a35904d6ecf7a2fb30
+          numpy==2.6.0 --hash=sha256:9c1737987e8ec612b39a357447e3a6a4d5dbb385b05aa234ea913b2dacd3ecf4
+          six==1.17.0 --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+          shapely==2.2.0 --hash=sha256:650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997
+          pyyaml==6.0.5 --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426
+          pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
+          tqdm==4.70.2 --hash=sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e
+          omegaconf==2.4.0 --hash=sha256:f141a664c777582405e3cc6e0545ecc79429e79f844995b1a6e71c35946a025c
+          requests==2.34.2 --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0
+          colorlog==6.12.0 --hash=sha256:30d392604e9110045a2c2aeefc27d7a017abbab63f3a8aee594eac0801df784e
+          flatbuffers==26.12.11 --hash=sha256:d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3
+          packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+          protobuf==7.37.1 --hash=sha256:bd78ca54d30a0569dafd4230d20891906145c06a98343e83bf71b186fca81417 --hash=sha256:4bd055200f6efc2ce1a7bdfc73c9849092b2c12b3a3f6be4d39cc1d1c4a7331d
+          charset-normalizer==3.5.3 --hash=sha256:e5e4785d8a0adeadfbdf75f4efc357911842674651cbafd7e97f69b11ec3cbc6 --hash=sha256:26c6ad87bb79628954b52f8f7b9e18ab5cd9667546712ded9689fb7677e630d6 --hash=sha256:96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132
+          idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+          urllib3==2.8.1 --hash=sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435
+          certifi==2026.11.20 --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+          PINS
+          pip install --quiet --only-binary=:all: --require-hashes --no-deps -r "$RUNNER_TEMP/ocr.txt"
+          echo "rapidocr_install_s=$((SECONDS - started))"
 
       # Render mode only: the browser is installed on each worker (about a minute or two). Skipped while RENDER_ENABLED is 0.
       # The install cannot follow the batch: the pulled jobs are sealed, so the workflow cannot see which of them ask for render.

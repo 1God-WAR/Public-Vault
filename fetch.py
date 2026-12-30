@@ -159,15 +159,44 @@ def failure_kind(error):
     return type(error).__name__
 
 
+def rapid_main():
+    """`fetch.py --rapid`: the words in the image on stdin, read by RapidOCR (PP-OCRv6 small, Apache-2.0), one line a text box, top to bottom.
+    It runs as its own process so it gets no token or key in its environment."""
+    import logging
+    logging.disable(logging.CRITICAL)
+    from rapidocr import RapidOCR
+    result = RapidOCR()(sys.stdin.buffer.read())
+    sys.stdout.buffer.write("\n".join(result.txts or ()).encode("utf-8"))
+
+
+def image_words(data, engine):
+    """The text one reader finds in an image and the milliseconds it took; b"" when it cannot."""
+    command = ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "3"] if engine == "tesseract" else [sys.executable, str(Path(__file__).resolve()), "--rapid"]
+    # The image is untrusted: the reader gets no token and no key, only what it needs to be found and to run.
+    bare = {"PATH": os.environ.get("PATH", ""), "OMP_THREAD_LIMIT": "1"}
+    if os.environ.get("LD_LIBRARY_PATH"):  # where the runner's own Python keeps its library; not a secret
+        bare["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
+    started = time.monotonic()
+    try:
+        done = subprocess.run(command, input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=90, check=False, env=bare)
+        text = done.stdout[:100_000] if done.returncode == 0 else b""
+    except (OSError, subprocess.TimeoutExpired):
+        text = b""
+    return text, int((time.monotonic() - started) * 1000)
+
+
+def both_readings(data):
+    """Each reader's text and time, as one JSON body (the comparison run)."""
+    out = {}
+    for engine in ("tesseract", "rapid"):
+        text, ms = image_words(data, engine)
+        out[engine] = {"ms": ms, "text": text.decode("utf-8", "replace")}
+    return json.dumps(out).encode()
+
+
 def image_text(data):
     """The text Tesseract reads in one image, or b"" when it cannot (not installed, unreadable, too slow). The image is never kept."""
-    try:
-        done = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "3"], input=data, stdout=subprocess.PIPE,
-                              # The image is untrusted: the reader gets no token and no key, only what it needs to be found and to run.
-                              stderr=subprocess.DEVNULL, timeout=60, check=False, env={"PATH": os.environ.get("PATH", ""), "OMP_THREAD_LIMIT": "1"})
-    except (OSError, subprocess.TimeoutExpired):
-        return b""
-    return done.stdout[:100_000] if done.returncode == 0 else b""
+    return image_words(data, "tesseract")[0]
 
 
 def render_post(post, number):
@@ -278,9 +307,10 @@ class Site:
             self.last = time.monotonic()
         headers = {name: response.headers[name] for name in KEEP_HEADERS if name in response.headers}
         kept = body
-        if self.spec.get("ocr") == 1 and response.status_code == 200 and response.headers.get("content-type", "").startswith("image/"):
+        if self.spec.get("ocr") in (1, "both") and response.status_code == 200 and response.headers.get("content-type", "").startswith("image/"):
             # Only the words go back: a cut or oversized image gives none.
-            kept = image_text(body) if len(body) <= MAX_BYTES else b""
+            read = both_readings if self.spec["ocr"] == "both" else image_text
+            kept = read(body) if len(body) <= MAX_BYTES else b""
             headers["content-type"] = "text/plain; source=ocr"
         self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(kept)).decode()})
         if response.headers.get("cf-mitigated") or response.headers.get("x-amzn-waf-action"):
@@ -591,7 +621,7 @@ class Site:
                 raise Stopped("post_refused")  # refused before any request, robots.txt included
             if not (self.brand or self.recorded):
                 self.read_robots(f"https://{urlsplit(first).netloc}")
-            if spec.get("ocr") == 1:
+            if spec.get("ocr") in (1, "both"):
                 found = list(spec["starts"])  # exactly the images named: nothing is discovered from them
             elif spec.get("list"):
                 found = self.from_list(spec["list"])
@@ -659,6 +689,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        rapid_main() if sys.argv[1:] == ["--rapid"] else main()
     except Exception:  # the message could hold an address
         sys.exit(1)
