@@ -31,6 +31,8 @@ concurrency:
 # worker and lets drain.py render the pages whose sealed job asks for it. It is a literal here, not a secret and not a variable.
 env:
   RENDER_ENABLED: "1"
+  # 30 Dec 2026: "1" installs Tesseract, so a sealed job that asks for it gets the words of an image instead of the image.
+  OCR_ENABLED: "1"
 
 jobs:
   pull:
@@ -53,6 +55,10 @@ jobs:
       - name: Install pinned packages
         run: |
           pip install --quiet --only-binary=:all: pynacl==1.6.2 httpx==0.28.1 h2==4.3.0 hpack==4.1.0 hyperframe==6.1.0
+
+      - name: Install Tesseract (image text only)
+        if: env.OCR_ENABLED == '1'
+        run: sudo apt-get install --yes --quiet=2 --no-install-recommends tesseract-ocr tesseract-ocr-eng > /dev/null || (sudo apt-get update --quiet=2 && sudo apt-get install --yes --quiet=2 --no-install-recommends tesseract-ocr tesseract-ocr-eng > /dev/null)
 
       # Render mode only: the browser is installed on each worker (about a minute or two). Skipped while RENDER_ENABLED is 0.
       # The install cannot follow the batch: the pulled jobs are sealed, so the workflow cannot see which of them ask for render.

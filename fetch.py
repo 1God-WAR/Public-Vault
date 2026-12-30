@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -158,6 +159,16 @@ def failure_kind(error):
     return type(error).__name__
 
 
+def image_text(data):
+    """The text Tesseract reads in one image, or b"" when it cannot (not installed, unreadable, too slow). The image is never kept."""
+    try:
+        done = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "3"], input=data, stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, timeout=60, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return b""
+    return done.stdout[:100_000] if done.returncode == 0 else b""
+
+
 def render_post(post, number):
     """The reviewed body: the template text with each {slot} replaced by an integer inside its range; None when a value is missing or out of range or the text is not JSON."""
     values = dict(post.get("values", {}))
@@ -265,7 +276,12 @@ class Site:
         finally:
             self.last = time.monotonic()
         headers = {name: response.headers[name] for name in KEEP_HEADERS if name in response.headers}
-        self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(body)).decode()})
+        kept = body
+        if self.spec.get("ocr") == 1 and response.status_code == 200 and response.headers.get("content-type", "").startswith("image/"):
+            # Only the words go back: a cut or oversized image gives none.
+            kept = image_text(body) if len(body) <= MAX_BYTES else b""
+            headers["content-type"] = "text/plain; source=ocr"
+        self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(kept)).decode()})
         if response.headers.get("cf-mitigated") or response.headers.get("x-amzn-waf-action"):
             self.refuse(url, "challenge")
         if response.status_code == 503 and "retry-after" in headers:
@@ -574,7 +590,9 @@ class Site:
                 raise Stopped("post_refused")  # refused before any request, robots.txt included
             if not (self.brand or self.recorded):
                 self.read_robots(f"https://{urlsplit(first).netloc}")
-            if spec.get("list"):
+            if spec.get("ocr") == 1:
+                found = list(spec["starts"])  # exactly the images named: nothing is discovered from them
+            elif spec.get("list"):
                 found = self.from_list(spec["list"])
             elif spec.get("sitemap"):
                 found = self.from_maps(list(spec["starts"]))
