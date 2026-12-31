@@ -20,6 +20,7 @@ and accordions, and it never fills or submits anything. A plain job never reache
 Prints status codes and counts only. Never prints a job id, a site, a URL, a token or a body.
 """
 
+import http.client
 import base64
 import glob
 import json
@@ -263,25 +264,38 @@ def render_page(url, agent):
                 browser.close()
 
 
-def call(base, token, method, path, body=None, headers=None, timeout=TAKE_TIMEOUT_S):
+RETRY_WAITS_S = (5, 20)
+
+
+def call(base, token, method, path, body=None, headers=None, timeout=TAKE_TIMEOUT_S, retried=None):
     """One request to the queue. Returns (status, body bytes). A refusal returns its status; errors never carry the token."""
     all_headers = {"Authorization": f"Bearer {token}", "User-Agent": "pull-runner/1"}
     all_headers.update(headers or {})
     request = urllib.request.Request(base + path, data=body, method=method, headers=all_headers)
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.status, response.read()
-    except urllib.error.HTTPError as error:
-        return error.code, b""
+    for wait in (*RETRY_WAITS_S, None):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as error:
+            return error.code, b""
+        except (OSError, http.client.HTTPException):  # one dropped connection must not end the worker
+            if wait is None:
+                raise
+            if retried is not None:
+                retried.append(wait)
+            print("queue_retry=1", flush=True)
+            time.sleep(wait)
 
 
 def post_part(base, token, job_id, part, total, final, data):
     """Upload one sealed part. True when the queue answers 201."""
-    status, _ = call(base, token, "POST", "/results", body=data, timeout=RESULT_TIMEOUT_S, headers={
+    retried = []
+    status, _ = call(base, token, "POST", "/results", body=data, timeout=RESULT_TIMEOUT_S, retried=retried, headers={
         "X-Job-Id": job_id, "X-Part": str(part), "X-Final": str(final), "Content-Type": "application/octet-stream",
     })
     print(f"part={part} of {total} upload_status={status}", flush=True)
-    return status == 201
+    # 409 after a retry: the first try was stored and only its answer was lost (duplicate_part).
+    return status == 201 or (status == 409 and bool(retried))
 
 
 def run_job(base, token, job, workdir):
