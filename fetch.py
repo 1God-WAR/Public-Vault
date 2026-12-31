@@ -218,6 +218,32 @@ def render_post(post, number):
     return text.encode()
 
 
+def to_webp(data, side):
+    """The picture as WebP, longest side at most `side` pixels, or None when it cannot be read. Only this copy leaves the runner."""
+    import io
+
+    try:
+        from PIL import Image, ImageOps  # a missing Pillow only fails picture jobs
+
+        image = Image.open(io.BytesIO(data))
+        if image.width * image.height > 40_000_000:
+            return None
+        # Embedded copyright (EXIF, XMP) and the colour profile stay with the copy (the upload rule in media.php).
+        keep = {"xmp": image.info["xmp"]} if image.info.get("xmp") else {}
+        if image.info.get("icc_profile") and image.mode in ("RGB", "RGBA"):
+            keep["icc_profile"] = image.info["icc_profile"]
+        image = ImageOps.exif_transpose(image)  # turned before resizing; the orientation tag is removed with it
+        if image.info.get("exif"):
+            keep["exif"] = image.info["exif"]
+        image = image.convert("RGBA" if image.mode in ("RGBA", "LA", "P") else "RGB")
+        image.thumbnail((side, side), Image.LANCZOS)
+        out = io.BytesIO()
+        image.save(out, "WEBP", quality=80, method=6, **keep)
+        return out.getvalue()
+    except Exception:  # a broken or unsupported picture is reported as empty, never sent as it came
+        return None
+
+
 class Site:
     def __init__(self, spec, agent, result, deadline, client, refused=None):
         self.spec, self.agent, self.result, self.deadline, self.client = spec, agent, result, deadline, client
@@ -312,6 +338,10 @@ class Site:
             read = both_readings if self.spec["ocr"] == "both" else image_text
             kept = read(body) if len(body) <= MAX_BYTES else b""
             headers["content-type"] = "text/plain; source=ocr"
+        elif self.spec.get("webp") and response.status_code == 200 and response.headers.get("content-type", "").startswith("image/"):
+            kept = (to_webp(body, int(self.spec["webp"])) if len(body) <= MAX_BYTES else None) or b""
+            headers["content-type"] = "image/webp" if kept else "text/plain; source=webp-failed"
+            headers["x-original-bytes"] = str(len(body))
         self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(kept)).decode()})
         if response.headers.get("cf-mitigated") or response.headers.get("x-amzn-waf-action"):
             self.refuse(url, "challenge")

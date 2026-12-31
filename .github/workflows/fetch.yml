@@ -55,6 +55,7 @@ jobs:
       - name: Install pinned packages
         run: |
           pip install --quiet --only-binary=:all: pynacl==1.6.2 httpx==0.28.1 h2==4.3.0 hpack==4.1.0 hyperframe==6.1.0
+          pip install --quiet --only-binary=:all: pillow==11.3.0 || echo '::warning::Pillow did not install: picture jobs will return no picture'
 
       - name: Install Tesseract (image text only)
         if: env.OCR_ENABLED == '1'
