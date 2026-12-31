@@ -218,8 +218,9 @@ def render_post(post, number):
     return text.encode()
 
 
-def to_webp(data, side):
-    """The picture as WebP, longest side at most `side` pixels, or None when it cannot be read. Only this copy leaves the runner."""
+def to_webp(data, sides):
+    """WebP copies from one download, as (side, width, height, bytes), longest side at most `side`; empty when it cannot be read.
+    A small original is never enlarged: a side that would only repeat the one before is left out. Only these copies leave the runner."""
     import io
 
     try:
@@ -227,7 +228,7 @@ def to_webp(data, side):
 
         image = Image.open(io.BytesIO(data))
         if image.width * image.height > 40_000_000:
-            return None
+            return []
         # Embedded copyright (EXIF, XMP) and the colour profile stay with the copy (the upload rule in media.php).
         keep = {"xmp": image.info["xmp"]} if image.info.get("xmp") else {}
         if image.info.get("icc_profile") and image.mode in ("RGB", "RGBA"):
@@ -236,12 +237,20 @@ def to_webp(data, side):
         if image.info.get("exif"):
             keep["exif"] = image.info["exif"]
         image = image.convert("RGBA" if image.mode in ("RGBA", "LA", "P") else "RGB")
-        image.thumbnail((side, side), Image.LANCZOS)
-        out = io.BytesIO()
-        image.save(out, "WEBP", quality=80, method=6, **keep)
-        return out.getvalue()
+        copies, last = [], 0
+        for side in sorted(sides):
+            target = min(side, max(image.size))
+            if target == last:
+                break
+            last = target
+            small = image.copy()
+            small.thumbnail((target, target), Image.LANCZOS)
+            out = io.BytesIO()
+            small.save(out, "WEBP", quality=80, method=6, **keep)
+            copies.append((side, small.width, small.height, out.getvalue()))
+        return copies
     except Exception:  # a broken or unsupported picture is reported as empty, never sent as it came
-        return None
+        return []
 
 
 class Site:
@@ -339,10 +348,19 @@ class Site:
             kept = read(body) if len(body) <= MAX_BYTES else b""
             headers["content-type"] = "text/plain; source=ocr"
         elif self.spec.get("webp") and response.status_code == 200 and response.headers.get("content-type", "").startswith("image/"):
-            kept = (to_webp(body, int(self.spec["webp"])) if len(body) <= MAX_BYTES else None) or b""
-            headers["content-type"] = "image/webp" if kept else "text/plain; source=webp-failed"
+            # One row a size, same address: the headers name the size. The download itself is never returned.
+            sides = self.spec["webp"] if isinstance(self.spec["webp"], list) else [self.spec["webp"]]
+            copies = to_webp(body, [int(side) for side in sides]) if len(body) <= MAX_BYTES else []
             headers["x-original-bytes"] = str(len(body))
-        self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(kept)).decode()})
+            for side, width, height, data in copies:
+                sized = {**headers, "content-type": "image/webp", "x-side": str(side), "x-width": str(width), "x-height": str(height)}
+                self.result.add({"u": url, "s": 200, "h": sized, "b": base64.b64encode(zlib.compress(data)).decode()})
+            if copies:
+                kept = None
+            else:
+                kept, headers["content-type"] = b"", "text/plain; source=webp-failed"
+        if kept is not None:
+            self.result.add({"u": url, "s": response.status_code, "h": headers, "b": base64.b64encode(zlib.compress(kept)).decode()})
         if response.headers.get("cf-mitigated") or response.headers.get("x-amzn-waf-action"):
             self.refuse(url, "challenge")
         if response.status_code == 503 and "retry-after" in headers:
