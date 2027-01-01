@@ -1,7 +1,7 @@
 # Pull runner
 
 A passive runner for a generic, sealed page fetcher. Each run starts twenty parallel workers (thirteen for brand work, three for stores, four for browser pages), and each runs
-several jobs side by side. A job is one sealed unit taken from a private queue, run by the fetcher, and returned sealed. A worker
+several jobs side by side (`DRAIN_THREADS`; at most two of them browser pages). A job is one sealed unit taken from a private queue, run by the fetcher, and returned sealed. A worker
 repeats until the queue has nothing to send or its forty-minute start budget is spent, and it waits up to fifteen
 minutes after its last job for a late one. A run that took jobs starts the next run itself (at most six in a row). The jobs and results are encrypted both
 ways; this repository holds no targets, no lists and no keys.

@@ -113,7 +113,9 @@ jobs:
           GH_RUNNER_TOKEN: ${{ secrets.HOST_QUEUE_URL && secrets.HOST_RUNNER_TOKEN || secrets.GH_RUNNER_TOKEN }}
           OPEN_KEY: ${{ secrets.OPEN_KEY }}
           DRAIN_BUDGET_S: "2400"
-          DRAIN_THREADS: ${{ matrix.worker > 16 && '2' || '4' }}
+          # Slots = 20 machines x this. Step 4 (80), 6 (120), 8 (160); go back a step when the queue or a machine errors. A machine holds at
+          # most two browser jobs (drain.py DRAIN_PW_SLOTS), so the other threads take plain brand and store work.
+          DRAIN_THREADS: "4"
           DRAIN_LANE: ${{ matrix.worker <= 13 && 'brand' || matrix.worker <= 16 && 'store' || 'pw' }}
           DRAIN_ANY: "1"
           # 1 Jan 2027: every worker waits and asks again. A worker that stopped at its first empty answer stayed gone until the whole run ended

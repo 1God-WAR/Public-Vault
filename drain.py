@@ -42,6 +42,7 @@ ANY_WHEN_EMPTY = os.environ.get("DRAIN_ANY", "0") == "1"  # with a lane: when it
 IDLE_S = max(0, int(os.environ.get("DRAIN_IDLE_S", "0")))  # a loop keeps asking this long after its last job (0 = stop at the first 204)
 IDLE_AFTER_JOB = os.environ.get("DRAIN_IDLE_AFTER_JOB", "0") == "1"  # wait only once this worker has taken a job
 POLL_S = max(1, int(os.environ.get("DRAIN_POLL_S", "60")))  # seconds between two asks while waiting
+PW_SLOTS = max(1, int(os.environ.get("DRAIN_PW_SLOTS", "2")))  # browser jobs held at once: one page renders at a time on a worker
 FETCH_CAP_S = 1500  # 25 minutes: the fetcher's own stop per job; the queue's lease is 30 minutes
 TAKE_TIMEOUT_S = 30  # the queue's own answer is quick (the old curl step used 30 seconds)
 RESULT_TIMEOUT_S = 120  # one sealed part (the old curl step used 120 seconds)
@@ -343,14 +344,39 @@ def run_job(base, token, job, workdir):
         shutil.rmtree(job_dir, ignore_errors=True)
 
 
+def take(base, token, pw_free):
+    """One ask: this worker's own lane first, then any waiting job. With no browser slot free, browser jobs are left for another worker."""
+    lanes = []
+    if LANE in ("brand", "store") or (LANE == "pw" and pw_free):
+        lanes.append(LANE)
+    if not lanes or (ANY_WHEN_EMPTY and LANE):
+        if pw_free:
+            lanes.append("")
+        else:
+            lanes += [lane for lane in ("brand", "store") if lane not in lanes]
+    status, body = 204, b""
+    for lane in lanes:
+        status, body = call(base, token, "GET", "/jobs/next" + (f"?lane={lane}" if lane else ""))
+        if status != 204:
+            break
+    return status, body
+
+
 def loop(index, base, token, workdir, started, stats, stop):
     """One loop of this worker. stats is shared (guarded by its lock); stop is set by any loop that must end the whole worker."""
     last_job = time.monotonic()
     asked_again = False
     while not stop.is_set() and time.monotonic() - started < BUDGET_S:
-        status, body = call(base, token, "GET", "/jobs/next" + (f"?lane={LANE}" if LANE in ("brand", "store", "pw") else ""))
-        if status == 204 and ANY_WHEN_EMPTY and LANE:  # the same pacing and limits apply: the queue keeps them
-            status, body = call(base, token, "GET", "/jobs/next")
+        with stats["lock"]:  # a browser slot is held while asking, so eight loops cannot all be handed browser jobs at once
+            pw_free = stats["pw"] < PW_SLOTS
+            if pw_free:
+                stats["pw"] += 1
+        status, body = take(base, token, pw_free)  # the same pacing and limits apply: the queue keeps them
+        job = json.loads(body) if status == 200 else None
+        renders = bool(job) and re.match(r"(bulk-)?pw-", str(job.get("job_id", ""))) is not None
+        if pw_free and not renders:
+            with stats["lock"]:
+                stats["pw"] -= 1
         print(f"queue_status={status}", flush=True)
         # 1 Jan 2027: the queue's web server refused some runner machines for a moment; ask once more before giving the machine up.
         if status == 403 and not asked_again:
@@ -373,10 +399,12 @@ def loop(index, base, token, workdir, started, stats, stop):
                 stats["failed"] = True
             stop.set()
             break
-        job = json.loads(body)
         with stats["lock"]:
             stats["taken"] += 1
         ok = run_job(base, token, job, workdir)
+        if renders:
+            with stats["lock"]:
+                stats["pw"] -= 1
         last_job = time.monotonic()
         with stats["lock"]:
             if ok:
@@ -387,7 +415,7 @@ def loop(index, base, token, workdir, started, stats, stop):
 
 def drain(base, token):
     started = time.monotonic()
-    stats = {"taken": 0, "uploaded": 0, "failed": False, "lock": threading.Lock()}
+    stats = {"pw": 0, "taken": 0, "uploaded": 0, "failed": False, "lock": threading.Lock()}
     stop = threading.Event()
     workdir = tempfile.mkdtemp(prefix="drain-", dir=os.environ.get("RUNNER_TEMP") or None)
     errors = []
