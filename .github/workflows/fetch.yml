@@ -1,6 +1,6 @@
 name: Pull runner
 
-# Passive runner. Each run starts seventeen parallel workers; every worker runs four jobs side by side (drain.py). A job is one
+# Passive runner. Each run starts twenty parallel workers; every worker runs four jobs side by side (drain.py). A job is one
 # sealed unit taken from the private queue, run by the generic fetcher, and returned sealed. The queue decides what may go
 # out: one job per site per hour, per-group limits across all workers, a daily page cap. Nothing here sees a plain job or
 # result; the log shows status codes and counts only. Nothing is cached and nothing is kept as an artifact.
@@ -42,9 +42,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1-10 brand work, 11-13 store work, 14-17 browser work first (drain.py DRAIN_LANE); a worker whose own kind has
-        # nothing to hand out takes any waiting job (DRAIN_ANY). GitHub runs about 20 jobs at once.
-        worker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+        # 1-13 brand work, 14-16 store work, 17-20 browser work first (drain.py DRAIN_LANE); a worker whose own kind has
+        # nothing to hand out takes any waiting job (DRAIN_ANY). GitHub runs at most 20 jobs at once per account, so 20 is all of them.
+        worker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -113,11 +113,11 @@ jobs:
           GH_RUNNER_TOKEN: ${{ secrets.HOST_QUEUE_URL && secrets.HOST_RUNNER_TOKEN || secrets.GH_RUNNER_TOKEN }}
           OPEN_KEY: ${{ secrets.OPEN_KEY }}
           DRAIN_BUDGET_S: "2400"
-          DRAIN_THREADS: ${{ matrix.worker > 13 && '2' || '4' }}
-          DRAIN_LANE: ${{ matrix.worker <= 10 && 'brand' || matrix.worker <= 13 && 'store' || 'pw' }}
+          DRAIN_THREADS: ${{ matrix.worker > 16 && '2' || '4' }}
+          DRAIN_LANE: ${{ matrix.worker <= 13 && 'brand' || matrix.worker <= 16 && 'store' || 'pw' }}
           DRAIN_ANY: "1"
           # Only four workers wait for later jobs; the others stop when nothing may go out, and the next run brings them back.
-          DRAIN_IDLE_S: ${{ (matrix.worker == 1 || matrix.worker == 2 || matrix.worker == 11 || matrix.worker == 14) && '900' || '0' }}
+          DRAIN_IDLE_S: ${{ (matrix.worker == 1 || matrix.worker == 2 || matrix.worker == 14 || matrix.worker == 17) && '900' || '0' }}
           DRAIN_POLL_S: "180"
         run: python drain.py
 

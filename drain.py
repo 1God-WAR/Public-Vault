@@ -265,6 +265,7 @@ def render_page(url, agent):
 
 
 RETRY_WAITS_S = (5, 20)
+RETRY_403_S = max(0, int(os.environ.get("DRAIN_403_WAIT_S", "60")))  # one wait when the queue host answers 403 on an ask
 
 
 def call(base, token, method, path, body=None, headers=None, timeout=TAKE_TIMEOUT_S, retried=None):
@@ -338,11 +339,23 @@ def run_job(base, token, job, workdir):
 def loop(index, base, token, workdir, started, stats, stop):
     """One loop of this worker. stats is shared (guarded by its lock); stop is set by any loop that must end the whole worker."""
     last_job = time.monotonic()
+    asked_again = False
     while not stop.is_set() and time.monotonic() - started < BUDGET_S:
         status, body = call(base, token, "GET", "/jobs/next" + (f"?lane={LANE}" if LANE in ("brand", "store", "pw") else ""))
         if status == 204 and ANY_WHEN_EMPTY and LANE:  # the same pacing and limits apply: the queue keeps them
             status, body = call(base, token, "GET", "/jobs/next")
         print(f"queue_status={status}", flush=True)
+        # 1 Jan 2027: the queue's web server refused some runner machines for a moment; ask once more before giving the machine up.
+        if status == 403 and not asked_again:
+            asked_again = True
+            stop.wait(RETRY_403_S)
+            continue
+        # A machine refused twice is refused for its whole life: it leaves quietly and the next run brings a new address.
+        if status == 403:
+            print("queue_refused=1", flush=True)
+            stop.set()
+            break
+        asked_again = False
         if status == 204:  # nothing may go out now (empty, or every waiting site is inside its hour)
             if IDLE_S and time.monotonic() - last_job < IDLE_S:
                 stop.wait(POLL_S)
