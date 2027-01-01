@@ -116,10 +116,9 @@ jobs:
           DRAIN_THREADS: ${{ matrix.worker > 16 && '2' || '4' }}
           DRAIN_LANE: ${{ matrix.worker <= 13 && 'brand' || matrix.worker <= 16 && 'store' || 'pw' }}
           DRAIN_ANY: "1"
-          # Brand workers 1-13 and workers 14 and 17 wait and ask again; the others stop when nothing may go out, and the next run brings them back.
-          # Workers 3-13 wait only after the worker has taken a job, so an empty queue does not keep a run open.
-          DRAIN_IDLE_S: ${{ (matrix.worker <= 13 || matrix.worker == 14 || matrix.worker == 17) && '900' || '0' }}
-          DRAIN_IDLE_AFTER_JOB: ${{ (matrix.worker >= 3 && matrix.worker <= 13) && '1' || '0' }}
+          # 1 Jan 2027: every worker waits and asks again. A worker that stopped at its first empty answer stayed gone until the whole run ended
+          # (16 of 20 within two minutes, with 34 jobs waiting behind their site's hour), because only one run goes at a time.
+          DRAIN_IDLE_S: "900"
           DRAIN_POLL_S: "180"
         run: python drain.py
 
