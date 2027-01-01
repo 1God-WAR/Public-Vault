@@ -267,6 +267,7 @@ def render_page(url, agent):
 
 RETRY_WAITS_S = (5, 20)
 RETRY_403_S = max(0, int(os.environ.get("DRAIN_403_WAIT_S", "60")))  # one wait when the queue host answers 403 on an ask
+RETRY_520_S = max(0, int(os.environ.get("DRAIN_520_WAIT_S", "10")))  # one wait when a result upload is answered 520
 
 
 def call(base, token, method, path, body=None, headers=None, timeout=TAKE_TIMEOUT_S, retried=None):
@@ -292,9 +293,14 @@ def call(base, token, method, path, body=None, headers=None, timeout=TAKE_TIMEOU
 def post_part(base, token, job_id, part, total, final, data):
     """Upload one sealed part. True when the queue answers 201."""
     retried = []
-    status, _ = call(base, token, "POST", "/results", body=data, timeout=RESULT_TIMEOUT_S, retried=retried, headers={
-        "X-Job-Id": job_id, "X-Part": str(part), "X-Final": str(final), "Content-Type": "application/octet-stream",
-    })
+    headers = {"X-Job-Id": job_id, "X-Part": str(part), "X-Final": str(final), "Content-Type": "application/octet-stream"}
+    status, _ = call(base, token, "POST", "/results", body=data, timeout=RESULT_TIMEOUT_S, retried=retried, headers=headers)
+    # 1 Jan 2027: one upload answered 520 (no usable answer at the edge) failed a whole machine; send the part once more.
+    if status == 520:
+        print("queue_retry=1", flush=True)
+        retried.append(RETRY_520_S)
+        time.sleep(RETRY_520_S)
+        status, _ = call(base, token, "POST", "/results", body=data, timeout=RESULT_TIMEOUT_S, retried=retried, headers=headers)
     print(f"part={part} of {total} upload_status={status}", flush=True)
     # 409 after a retry: the first try was stored and only its answer was lost (duplicate_part).
     return status == 201 or (status == 409 and bool(retried))
