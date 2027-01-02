@@ -23,13 +23,12 @@ open(sys.argv[3], "wb").write(body)
 """
 
 def timed(cmd, runs):
-    walls, peak = [], 0
+    walls = []
     for _ in range(runs):
         began = time.perf_counter()
-        done = subprocess.run(["/usr/bin/time", "-f", "%M", *cmd], capture_output=True, text=True, check=True)
+        subprocess.run(cmd, check=True)
         walls.append((time.perf_counter() - began) * 1000)
-        peak = max(peak, int(done.stderr.split()[-1]) / 1024)
-    return statistics.median(walls), peak
+    return statistics.median(walls), 0
 
 def feeds(rust):
     import json
@@ -46,9 +45,9 @@ def feeds(rust):
                           ("python_branch", [sys.executable, str(TMP / "one.py"), str(ROOT / "bench/feed_compact_v2.py")]),
                           ("rust", [rust])):
             out = TMP / f"{name}.json"
-            ms, peak = timed([*cmd, str(feed), str(out)], 5)
+            ms, _ = timed([*cmd, str(feed), str(out)], 5)
             rows = json.loads(out.read_bytes()); rows.pop("parse_ms"); seen.append(rows)
-            parts.append(f"{name}={ms:.0f}ms/{peak:.0f}MB")
+            parts.append(f"{name}={ms:.0f}ms")
         say(f"feed {feed.stat().st_size / 1e6:.1f}MB same_output={seen[0] == seen[1] == seen[2]} " + " ".join(parts))
 
 PAGE = b"<!doctype html><title>t</title><h1>Specs</h1><table>" + b"<tr><th>Weight</th><td>1 kg</td></tr>" * 200 + \
@@ -85,5 +84,9 @@ def browser():
     say(f"browser new_per_page={statistics.median(start):.0f}ms kept_open={statistics.median(again):.0f}ms local_page_total={statistics.median(pages):.0f}ms")
 
 if __name__ == "__main__":
-    feeds(sys.argv[1])
-    browser()
+    import traceback
+    for step in (lambda: feeds(sys.argv[1]), browser):
+        try:
+            step()
+        except Exception:
+            say(" | ".join(traceback.format_exc().strip().splitlines()[-3:]))
