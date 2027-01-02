@@ -1,0 +1,12 @@
+[package]
+name = "feed_compact"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+quick-xml = "0.38"
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1

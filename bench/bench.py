@@ -1,0 +1,89 @@
+"""Measures on the runner itself: Python (main), Python (branch) and Rust feed compaction, and the browser's start cost.
+Synthetic data and a local web server only; no outside site is asked for anything."""
+import http.server, os, pathlib, statistics, subprocess, sys, tempfile, threading, time
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TMP = pathlib.Path(tempfile.mkdtemp())
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT)]
+from test_feed_compact import _large_feed  # noqa: E402
+
+def say(text):
+    print(f"::notice::{text}", flush=True)
+
+ONE = """import sys, time, importlib.util, resource
+spec = importlib.util.spec_from_file_location("m", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+def chunks():
+    with open(sys.argv[2], "rb") as f:
+        while True:
+            b = f.read(65536)
+            if not b: return
+            yield b
+fn = getattr(m, "compact_body", None)
+body = fn(chunks()) if fn else m.compact_json(*m.compact_feed(chunks()))
+open(sys.argv[3], "wb").write(body)
+"""
+
+def timed(cmd, runs):
+    walls, peak = [], 0
+    for _ in range(runs):
+        began = time.perf_counter()
+        done = subprocess.run(["/usr/bin/time", "-f", "%M", *cmd], capture_output=True, text=True, check=True)
+        walls.append((time.perf_counter() - began) * 1000)
+        peak = max(peak, int(done.stderr.split()[-1]) / 1024)
+    return statistics.median(walls), peak
+
+def feeds(rust):
+    import json
+    (TMP / "one.py").write_text(ONE)
+    for items in (400, 2200, 5500, 52000):
+        feed = TMP / f"{items}.xml"
+        made = _large_feed(items)
+        if isinstance(made, (bytes, str)):
+            feed.write_bytes(made if isinstance(made, bytes) else made.encode())
+        else:
+            feed = pathlib.Path(made)
+        parts, seen = [], []
+        for name, cmd in (("python_main", [sys.executable, str(TMP / "one.py"), str(ROOT / "feed_compact.py")]),
+                          ("python_branch", [sys.executable, str(TMP / "one.py"), str(ROOT / "bench/feed_compact_v2.py")]),
+                          ("rust", [rust])):
+            out = TMP / f"{name}.json"
+            ms, peak = timed([*cmd, str(feed), str(out)], 5)
+            rows = json.loads(out.read_bytes()); rows.pop("parse_ms"); seen.append(rows)
+            parts.append(f"{name}={ms:.0f}ms/{peak:.0f}MB")
+        say(f"feed {feed.stat().st_size / 1e6:.1f}MB same_output={seen[0] == seen[1] == seen[2]} " + " ".join(parts))
+
+PAGE = b"<!doctype html><title>t</title><h1>Specs</h1><table>" + b"<tr><th>Weight</th><td>1 kg</td></tr>" * 200 + \
+    b"</table><details><summary>More specifications</summary><p>Power: 10 W</p></details><script>setTimeout(()=>fetch('/x'),100)</script>"
+
+class Quiet(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.send_header("content-type", "text/html"); self.end_headers(); self.wfile.write(PAGE)
+    def log_message(self, *args):
+        pass
+
+def browser():
+    from playwright.sync_api import sync_playwright
+    import drain
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_address[1]}/p"
+    args = ["--no-proxy-server", "--disable-features=IsolateOrigins,site-per-process"]
+    start = []
+    for _ in range(10):
+        began = time.perf_counter()
+        with sync_playwright() as p:
+            b = p.chromium.launch(headless=True, args=args); b.new_context().new_page(); b.close()
+        start.append((time.perf_counter() - began) * 1000)
+    with sync_playwright() as p:
+        b = p.chromium.launch(headless=True, args=args)
+        again = []
+        for _ in range(10):
+            began = time.perf_counter()
+            c = b.new_context(); c.new_page(); c.close()
+            again.append((time.perf_counter() - began) * 1000)
+        b.close()
+    pages = [drain.render_page(url, "bench")["ms"] for _ in range(10)]
+    say(f"browser new_per_page={statistics.median(start):.0f}ms kept_open={statistics.median(again):.0f}ms local_page_total={statistics.median(pages):.0f}ms")
+
+if __name__ == "__main__":
+    feeds(sys.argv[1])
+    browser()
