@@ -1,6 +1,6 @@
 name: Pull runner
 
-# Passive runner. Each run starts twenty parallel workers; every worker runs four jobs side by side (drain.py). A job is one
+# Passive runner. Each run starts twenty parallel workers; every worker runs eight jobs side by side (drain.py). A job is one
 # sealed unit taken from the private queue, run by the generic fetcher, and returned sealed. The queue decides what may go
 # out: one job per site per hour, per-group limits across all workers, a daily page cap. Nothing here sees a plain job or
 # result; the log shows status codes and counts only. Nothing is cached and nothing is kept as an artifact.
@@ -113,15 +113,17 @@ jobs:
           GH_RUNNER_TOKEN: ${{ secrets.HOST_QUEUE_URL && secrets.HOST_RUNNER_TOKEN || secrets.GH_RUNNER_TOKEN }}
           OPEN_KEY: ${{ secrets.OPEN_KEY }}
           DRAIN_BUDGET_S: "2400"
+          # 2 Jan 2027 (owner: 160 brands side by side): 8. Every machine now stays past the half-hour queueing tick (IDLE_S), and asks half as
+          # often (POLL_S), so the queue gets about the same number of requests as with 4.
           # Slots = 20 machines x this. Step 4 (80), 6 (120), 8 (160); go back a step when the queue or a machine errors. A machine holds at
           # most two browser jobs (drain.py DRAIN_PW_SLOTS), so the other threads take plain brand and store work.
-          DRAIN_THREADS: "4"
+          DRAIN_THREADS: "8"
           DRAIN_LANE: ${{ matrix.worker <= 13 && 'brand' || matrix.worker <= 16 && 'store' || 'pw' }}
           DRAIN_ANY: "1"
           # 1 Jan 2027: every worker waits and asks again. A worker that stopped at its first empty answer stayed gone until the whole run ended
           # (16 of 20 within two minutes, with 34 jobs waiting behind their site's hour), because only one run goes at a time.
-          DRAIN_IDLE_S: "900"
-          DRAIN_POLL_S: "180"
+          DRAIN_IDLE_S: "2100"
+          DRAIN_POLL_S: "360"
         run: python drain.py
 
       # Chain: when this worker took a job, start the next run now instead of waiting for the next schedule tick (GitHub
