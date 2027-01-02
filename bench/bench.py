@@ -1,10 +1,26 @@
 """Measures on the runner itself: Python (main), Python (branch) and Rust feed compaction, and the browser's start cost.
 Synthetic data and a local web server only; no outside site is asked for anything."""
-import http.server, os, pathlib, statistics, subprocess, sys, tempfile, threading, time
+import http.server, os, pathlib, random, statistics, subprocess, sys, tempfile, threading, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TMP = pathlib.Path(tempfile.mkdtemp())
-sys.path[:0] = [str(ROOT / "tests"), str(ROOT)]
-from test_feed_compact import _large_feed  # noqa: E402
+sys.path[:0] = [str(ROOT)]
+
+
+# copied from tests/test_feed_compact.py, which needs pytest
+def _large_feed(count, seed=23):
+    rng = random.Random(seed)
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">', "<channel>", "<title>Synthetic</title>"]
+    for n in range(1, count + 1):
+        price = 500 + rng.randrange(90000)
+        long = "Long marketing copy that a comparison feed does not need. " * (10 + rng.randrange(20))
+        parts.append(
+            f"<item><g:id>SKU-{n}</g:id><title>Synthetic product {n} &amp; accessory</title><description>{long}</description>"
+            f"<link>https://shop.example.in/product/item-{n}?utm_source=feed&amp;variant={n % 7}</link>"
+            f"<g:image_link>https://cdn.example.in/img/item-{n}-large.jpg</g:image_link>"
+            f"<g:price>{price}.00 INR</g:price><g:availability>in_stock</g:availability><g:brand>Brand{n % 40}</g:brand>"
+            f"<g:gtin>890{100000000 + n:010d}</g:gtin><g:mpn>MPN-{n}</g:mpn></item>")
+    parts += ["</channel>", "</rss>", ""]
+    return "\n".join(parts).encode("utf-8")
 
 def say(text):
     print(f"::notice::{text}", flush=True)
